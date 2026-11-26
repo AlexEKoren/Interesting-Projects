@@ -1,0 +1,95 @@
+@font-face { font-family: "Cormorant"; src: url(../fonts/cormorant-garamond-latin-400-normal.woff2); font-weight: 400; }
+@font-face { font-family: "Cormorant"; src: url(../fonts/cormorant-garamond-latin-500-normal.woff2); font-weight: 500; }
+@font-face { font-family: "Cormorant"; src: url(../fonts/cormorant-garamond-latin-600-normal.woff2); font-weight: 600; }
+@font-face { font-family: "Cormorant"; src: url(../fonts/cormorant-garamond-latin-400-italic.woff2); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Cormorant"; src: url(../fonts/cormorant-garamond-latin-500-italic.woff2); font-weight: 500; font-style: italic; }
+@font-face { font-family: "Caveat"; src: url(../fonts/caveat-latin-500-normal.woff2); font-weight: 500; }
+@font-face { font-family: "Caveat"; src: url(../fonts/caveat-latin-600-normal.woff2); font-weight: 600; }
+
+:root {
+  --ink: #3a2e28;
+  --soft: #7d6a5e;
+  --rust: #b4502a;
+  --month: #b4502a;
+  /* 8 x 10 in trim at 96 css px per inch */
+  --pw: 768px;
+  --ph: 960px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #d9d4cc; }
+body { font-family: "Cormorant", Georgia, serif; color: var(--ink); font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+
+.spread { display: flex; gap: 0; width: calc(var(--pw) * 2); }
+
+.page {
+  position: relative;
+  width: var(--pw);
+  height: var(--ph);
+  overflow: hidden;
+  background: #fbf8f2 url(../art/png/paper.png) center / cover;
+}
+/* soft gutter shadow on the preview only */
+.preview .page.left::after, .preview .page.right::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40px; pointer-events: none;
+}
+.preview .page.left::after { right: 0; background: linear-gradient(to left, rgba(80,60,40,.10), transparent); }
+.preview .page.right::after { left: 0; background: linear-gradient(to right, rgba(80,60,40,.10), transparent); }
+
+.art { position: absolute; mix-blend-mode: multiply; pointer-events: none; }
+.art img { display: block; width: 100%; height: auto; }
+
+.note {
+  position: absolute; font-family: "Caveat", cursive; font-weight: 500;
+  color: var(--soft); font-size: 19px; line-height: 1.05; white-space: nowrap;
+}
+
+/* ---------- month heading ---------- */
+.month-head { position: absolute; }
+.month-head .year {
+  font-weight: 600; font-size: 13px; letter-spacing: .42em; color: var(--soft);
+  text-transform: uppercase; margin-left: 4px;
+}
+.month-head h1 {
+  font-weight: 500; font-style: italic; font-size: 86px; line-height: .9;
+  color: var(--month); letter-spacing: -.01em;
+}
+
+/* ---------- entries ---------- */
+.entry { position: absolute; }
+.col { position: absolute; display: flex; flex-direction: column; justify-content: space-between; }
+.col .entry { position: static; }
+.date {
+  font-weight: 600; font-size: 12.5px; letter-spacing: .24em; text-transform: uppercase;
+  color: var(--rust); margin-bottom: 7px;
+}
+.date .dow { color: var(--soft); font-weight: 500; letter-spacing: .2em; }
+.date .dow::after { content: "\00a0\00b7\00a0"; }
+
+.line {
+  position: relative; padding-left: 26px; font-size: 15.5px; line-height: 1.38;
+  margin-bottom: 4px; text-wrap: pretty;
+}
+.line img.icon {
+  position: absolute; left: -4px; top: -1px; width: 25px; height: 25px; mix-blend-mode: multiply;
+}
+.feature .line { font-size: 17px; line-height: 1.42; }
+.feature .line.rose { font-size: 20px; line-height: 1.4; }
+.feature .line.rose img.icon { width: 26px; height: 26px; top: 1px; left: -5px; }
+.feature .date { font-size: 13.5px; }
+
+.big-word { font-style: italic; font-weight: 500; font-size: 1.5em; color: var(--rust); line-height: 1; }
+
+.legend {
+  position: absolute; font-family: "Caveat", cursive; font-size: 16px; color: var(--soft);
+  display: flex; gap: 18px; align-items: center;
+}
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend img { width: 20px; height: 20px; mix-blend-mode: multiply; }
+
+.folio {
+  position: absolute; bottom: 30px; font-size: 12px; letter-spacing: .3em; color: var(--soft);
+  text-transform: uppercase;
+}
+.left .folio { left: 56px; }
+.right .folio { right: 56px; }

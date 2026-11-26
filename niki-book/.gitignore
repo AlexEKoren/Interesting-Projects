@@ -1,0 +1,5 @@
+# Private journal content and rendered pages stay local (public repo)
+pages/*.html
+out/
+art/svg/
+art/png/
