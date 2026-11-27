@@ -7,8 +7,8 @@ def svg(w, h, body):
             f'width="{w}" height="{h}">\n{body}\n</svg>\n')
 
 
-def wash(color, shapes, d=0.8, edge=1.0, wob=1.0, gran=0.3, soft=0.0):
-    return (f'<g wc="{color}" d="{d}" edge="{edge}" wob="{wob}" gran="{gran}" soft="{soft}">'
+def wash(color, shapes, d=0.8, edge=1.0, wob=1.0, gran=0.3, soft=0.0, extra=""):
+    return (f'<g wc="{color}" d="{d}" edge="{edge}" wob="{wob}" gran="{gran}" soft="{soft}" {extra}>'
             f'{"".join(shapes)}</g>\n')
 
 

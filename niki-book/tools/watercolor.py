@@ -93,6 +93,12 @@ def render(svg_path, out_path, width, seed=7, loose=None):
     layers = [c for c in list(root) if c.tag.endswith("}g") or c.tag == "g"]
     for layer in layers:
         root.remove(layer)
+    # an unpainted <g reserve="1"> marks paper that "keepout" washes must flow around
+    reserve = None
+    for layer in [l for l in layers if "reserve" in l.attrib]:
+        layers.remove(layer)
+        r = raster_layer(root, layer, width, height)
+        reserve = r if reserve is None else np.maximum(reserve, r)
     for i, layer in enumerate(layers):
         a = layer.attrib
         m = raster_layer(root, layer, width, height)
@@ -103,6 +109,8 @@ def render(svg_path, out_path, width, seed=7, loose=None):
         dens = float(a.get("d", 0.8))
         wob = float(a.get("wob", 1.0))
         is_ink = "ink" in a
+        if reserve is not None and a.get("keepout") == "1":
+            m = m * (1 - reserve)
 
         # wobble the edges: large slow drift + small jitter
         amp = (7 + 6 * L) * s * wob
@@ -120,6 +128,8 @@ def render(svg_path, out_path, width, seed=7, loose=None):
             m = np.clip(m * (1 + 0.45 * L * N(25)), 0, 1)          # pressure varies
             brk = np.clip(N(16) * 3 + 1.25, 0, 1)                    # lifts the pen here and there
             var = 1 + 0.35 * N(18) + 0.15 * paper
+            if a.get("solid") == "1":
+                brk = 1.0
             ink = np.clip(m * dens * var * (brk * L + (1 - L)), 0, 1)
             canvas *= 1 - ink[..., None] * (1 - col)
             continue
@@ -152,7 +162,7 @@ def render(svg_path, out_path, width, seed=7, loose=None):
         uneven = 1 + (0.32 + 0.12 * L) * N(70) + 0.12 * N(18)
         density = foot * tone * dens * uneven + rim * dens * 0.9
 
-        if soft == 0 and L > 0:
+        if soft == 0 and L > 0 and a.get("dry", "1") != "0":
             # cauliflower blooms / backruns
             bloom = np.clip(N(28) * 3.2 - 1.8, 0, 1) * foot
             bloom = np.clip(bloom + 0.25 * N(3) * (bloom > 0.05), 0, 1)
@@ -173,7 +183,7 @@ def render(svg_path, out_path, width, seed=7, loose=None):
         canvas *= 1 - density[..., None] * (1 - colmap)
 
         # a few splatters flicked off the brush
-        if soft == 0 and L > 0 and foot.mean() > 0.01:
+        if soft == 0 and L > 0 and foot.mean() > 0.01 and a.get("dry", "1") != "0":
             ys, xs = np.nonzero(foot > 0.6)
             for _ in range(int(lr.integers(0, 4) * L)):
                 k = lr.integers(len(xs))
