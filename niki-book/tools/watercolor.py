@@ -65,7 +65,18 @@ def warp(a, dx, dy):
     return map_coordinates(a, [yy + dy, xx + dx], order=1, mode="constant")
 
 
-def render(svg_path, out_path, width, seed=7):
+# 0 = tidy illustration, 1 = loose and painterly
+LOOSE = 1.0
+
+
+def shift_hue(col, dh):
+    import colorsys
+    h, sat, v = colorsys.rgb_to_hsv(*col)
+    return np.array(colorsys.hsv_to_rgb((h + dh) % 1, sat * 0.92, min(1, v * 1.04)))
+
+
+def render(svg_path, out_path, width, seed=7, loose=None):
+    L = LOOSE if loose is None else loose
     tree = ET.parse(svg_path)
     root = tree.getroot()
     vb = [float(v) for v in re.split(r"[ ,]+", root.attrib["viewBox"].strip())]
@@ -73,13 +84,14 @@ def render(svg_path, out_path, width, seed=7):
     s = width / 1000.0  # scale relative to a 1000px reference
     rng = np.random.default_rng(seed)
     shape = (height, width)
+    yy, xx = np.mgrid[0:height, 0:width].astype(np.float32)
 
     # shared paper tooth: pigment settles into the same valleys for every layer
     paper = smooth_noise(shape, 1.8 * s + 0.6, rng) * 0.45 + smooth_noise(shape, 6 * s, rng) * 0.55
 
     canvas = np.ones((height, width, 3), dtype=np.float32)
     layers = [c for c in list(root) if c.tag.endswith("}g") or c.tag == "g"]
-    for i, layer in enumerate(layers):
+    for layer in layers:
         root.remove(layer)
     for i, layer in enumerate(layers):
         a = layer.attrib
@@ -87,21 +99,28 @@ def render(svg_path, out_path, width, seed=7):
         if m.max() <= 0:
             continue
         lr = np.random.default_rng(seed * 100 + i)
+        N = lambda sig: smooth_noise(shape, sig * s, lr)
         dens = float(a.get("d", 0.8))
         wob = float(a.get("wob", 1.0))
+        is_ink = "ink" in a
 
         # wobble the edges: large slow drift + small jitter
-        amp = 7 * s * wob
-        dx = smooth_noise(shape, 40 * s, lr) * amp + smooth_noise(shape, 7 * s, lr) * amp * 0.35
-        dy = smooth_noise(shape, 40 * s, lr) * amp + smooth_noise(shape, 7 * s, lr) * amp * 0.35
+        amp = (7 + 6 * L) * s * wob
+        dx = N(55) * amp + N(8) * amp * 0.35
+        dy = N(55) * amp + N(8) * amp * 0.35
+        if not is_ink:
+            # colour slips a little off the drawing, as when painting fast
+            dx += lr.uniform(-1, 1) * 9 * s * L * min(wob, 1)
+            dy += lr.uniform(-1, 1) * 9 * s * L * min(wob, 1)
         m = warp(m, dx, dy)
 
-        if "ink" in a:
+        if is_ink:
             col = hex_rgb(a["ink"])
             m = gaussian_filter(m, 0.5 * s + 0.3)
-            # dry-brush: ink thins out in places
-            var = 1 + 0.35 * smooth_noise(shape, 18 * s, lr) + 0.15 * paper
-            ink = np.clip(m * dens * var, 0, 1)
+            m = np.clip(m * (1 + 0.45 * L * N(25)), 0, 1)          # pressure varies
+            brk = np.clip(N(16) * 3 + 1.25, 0, 1)                    # lifts the pen here and there
+            var = 1 + 0.35 * N(18) + 0.15 * paper
+            ink = np.clip(m * dens * var * (brk * L + (1 - L)), 0, 1)
             canvas *= 1 - ink[..., None] * (1 - col)
             continue
 
@@ -113,23 +132,55 @@ def render(svg_path, out_path, width, seed=7):
         if soft > 0:
             m = gaussian_filter(m, soft * 10 * s)
 
-        # footprint with a ragged, slightly bled edge
+        # footprint with a ragged edge
         mb = gaussian_filter(m, 2.0 * s + 0.5)
-        rag = smooth_noise(shape, 3 * s, lr) * 0.18 + smooth_noise(shape, 12 * s, lr) * 0.12
+        rag = N(3) * 0.2 + N(12) * 0.14
         foot = np.clip((mb - 0.32 + rag) * 4.0, 0, 1)
         if soft > 0:
             foot = np.clip(mb * 1.4, 0, 1)
         tone = np.clip(gaussian_filter(m, 1.2 * s), 0, 1)
 
-        # pigment pools at the drying edge
+        # parts of the edge stay wet and bleed out softly into the paper
+        wet = np.clip(N(45) * 2.2 + 0.15, 0, 1) * 0.75 * L
+        bled = np.clip(gaussian_filter(m, 7 * s) * 1.35, 0, 1)
+        foot = foot * (1 - wet) + np.maximum(foot, bled) * wet
+        tone = np.maximum(tone, bled * wet)
+
+        # pigment pools at the drying edge (not where it stayed wet)
         inner = gaussian_filter(foot, 9 * s)
-        rim = np.clip(foot - inner, 0, 1) * edge_k * (0 if soft > 0 else 1)
-        # uneven wash: blooms and thin spots
-        uneven = 1 + 0.32 * smooth_noise(shape, 70 * s, lr) + 0.10 * smooth_noise(shape, 18 * s, lr)
+        rim = np.clip(foot - inner, 0, 1) * edge_k * (0 if soft > 0 else 1) * (1 - wet)
+        uneven = 1 + (0.32 + 0.12 * L) * N(70) + 0.12 * N(18)
         density = foot * tone * dens * uneven + rim * dens * 0.9
+
+        if soft == 0 and L > 0:
+            # cauliflower blooms / backruns
+            bloom = np.clip(N(28) * 3.2 - 1.8, 0, 1) * foot
+            bloom = np.clip(bloom + 0.25 * N(3) * (bloom > 0.05), 0, 1)
+            ring = np.clip(gaussian_filter(bloom, 1.5 * s) - gaussian_filter(bloom, 5 * s), 0, 1)
+            density = density * (1 - 0.5 * L * bloom) + ring * dens * 1.6 * L
+            # dry-brush: bits of bare paper sparkle through, more toward the edges
+            edge_zone = np.clip(1 - gaussian_filter(foot, 6 * s), 0, 1)
+            gaps = (N(3.5) + 0.5 * N(25)) > (1.18 - 0.35 * L * (0.4 + edge_zone))
+            density[gaps] *= 0.18
+
         density *= 1 + 0.55 * gran * paper
         density = np.clip(density, 0, 1.0)
-        canvas *= 1 - density[..., None] * (1 - col)
+
+        # wet-in-wet: the hue drifts within a wash
+        col2 = shift_hue(col, lr.choice([-1, 1]) * 0.045)
+        t = (np.clip(N(60) + 0.5, 0, 1) * 0.7 * L)[..., None]
+        colmap = col * (1 - t) + col2 * t
+        canvas *= 1 - density[..., None] * (1 - colmap)
+
+        # a few splatters flicked off the brush
+        if soft == 0 and L > 0 and foot.mean() > 0.01:
+            ys, xs = np.nonzero(foot > 0.6)
+            for _ in range(int(lr.integers(0, 4) * L)):
+                k = lr.integers(len(xs))
+                px, py = xs[k] + lr.normal(0, 40 * s), ys[k] + lr.normal(0, 40 * s)
+                r = abs(lr.normal(0, 3 * s)) + 1.5 * s
+                al = np.clip((r - np.hypot(xx - px, yy - py)) / (1.0 * s), 0, 1) * dens * 0.8
+                canvas *= 1 - al[..., None] * (1 - col)
 
     img = Image.fromarray((np.clip(canvas, 0, 1) * 255).astype(np.uint8), "RGB")
     img.save(out_path, dpi=(300, 300))
