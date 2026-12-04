@@ -6,3 +6,4 @@ art/png/
 # personal details (race bib) stay local
 art/marathon_scratch.py
 art/marathon_options.py
+art/private.json
