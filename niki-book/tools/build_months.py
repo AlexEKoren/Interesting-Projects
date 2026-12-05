@@ -18,11 +18,11 @@ spec.loader.exec_module(book)
 ICON = {"rose": "../art/png/rose.png", "thorn": "../art/png/thorn.png", "bud": "../art/png/bud.png"}
 
 # margin slots: (left, top, width, rotate) and where its note sits relative to the art
-LEFT_SLOTS = [dict(x=26, y=250, w=250, r=-3, nx=60, ny=505, nr=-4),
-              dict(x=34, y=600, w=240, r=3, nx=96, ny=852, nr=3)]
-RIGHT_SLOTS = [dict(x=548, y=46, w=190, r=4, nx=566, ny=244, nr=-4),
-               dict(x=552, y=330, w=184, r=-3, nx=572, ny=522, nr=3),
-               dict(x=550, y=610, w=190, r=3, nx=574, ny=806, nr=-3)]
+LEFT_SLOTS = [dict(x=26, y=250, w=250, r=-3, nx=64, ny=476, nr=-4),
+              dict(x=34, y=610, w=240, r=3, nx=96, ny=832, nr=3)]
+RIGHT_SLOTS = [dict(x=544, y=40, w=200, r=4, nx=570, ny=222, nr=-4),
+               dict(x=546, y=326, w=196, r=-3, nx=574, ny=504, nr=3),
+               dict(x=544, y=612, w=200, r=3, nx=574, ny=792, nr=-3)]
 
 FIT_JS = r"""
 <script>
@@ -36,7 +36,8 @@ FIT_JS = r"""
                            const h = col.scrollHeight; return h; };
   let best = null, bestK = 1;
   const place = k => { L.replaceChildren(...entries.slice(0, k)); R.replaceChildren(...entries.slice(k)); };
-  for (let fs = 17.5; fs >= 12.5 && best === null; fs -= 0.25) {
+  const sparse = entries.length <= 5;
+  for (let fs = sparse ? 20.5 : 17.5; fs >= 12.5 && best === null; fs -= 0.25) {
     document.documentElement.style.setProperty('--fs', fs + 'px');
     let score = Infinity;
     for (let k = 1; k < entries.length; k++) {
@@ -50,7 +51,7 @@ FIT_JS = r"""
   // spread entries out a little, but never into big empty gaps
   for (const [col, max] of [[L, maxL], [R, maxR]]) {
     const n = col.children.length, h = natural(col);
-    col.style.height = Math.min(max, h + (n - 1) * 14) + 'px';
+    col.style.height = Math.min(max, h + (n - 1) * (sparse ? 140 : 90)) + 'px';
     col.style.justifyContent = 'space-between';
   }
   document.body.dataset.fit = best ?? 'overflow';

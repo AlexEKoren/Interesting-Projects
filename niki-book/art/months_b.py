@@ -285,13 +285,13 @@ def jun_pickles():
     b.append(wash("#dbe6ee", [jar], d=0.3, edge=1.6, wob=0.3))
     b.append(wash("#e2e6a8", [path("M196,262 Q300,252 404,262 L404,470 Q404,494 380,494 L220,494 Q196,494 196,470 Z")],
                   d=0.45, wob=0.3))
-    pk = [(236, 380, -8), (280, 372, 4), (324, 382, -3), (366, 376, 9), (258, 452, 2), (344, 454, -6)]
-    b.append(wash("#7fa042", [G([rrect(-22, -72, 22, 72, 22)], f"translate({x},{y}) rotate({r})") for x, y, r in pk],
+    pk = [(234, 424, -3, 72), (280, 416, 2, 80), (326, 426, -2, 70), (370, 420, 3, 76)]
+    b.append(wash("#7fa042", [G([rrect(-19, -h, 19, h, 19)], f"translate({x},{y}) rotate({r})") for x, y, r, h in pk],
                   d=0.78, edge=1.2, wob=0.3, gran=0.2))
-    b.append(solid(ink("#5a7a2a", [circle(x + dx, y + dy, 2.2) for x, y, _ in pk for dx, dy in ((-8, -40), (6, -14), (-6, 12), (8, 36))],
+    b.append(solid(ink("#5a7a2a", [circle(x + dx, y + dy, 2.2) for x, y, _, _ in pk for dx, dy in ((-7, -44), (6, -16), (-6, 12), (7, 40))],
                        d=0.7, w=3, wob=0.05)))
-    b.append(ink("#4f7a3a", [path("M224,300 L208,270 M224,300 L240,272 M224,300 L226,264 M382,300 L364,276 M382,300 L398,272"),
-                             path("M224,300 Q232,330 230,360 M382,300 Q376,330 380,350")], d=0.7, w=2.5, wob=0.3))
+    b.append(ink("#4f7a3a", [path("M300,300 L284,272 M300,300 L316,274 M300,300 L302,266 M300,300 L276,290 M300,300 L326,290"),
+                             path("M300,300 Q304,320 302,336")], d=0.7, w=2.5, wob=0.3))
     b.append(wash("#f5eee0", [ellipse(302, 300, 10, 13), ellipse(314, 302, 8, 11)], d=0.45, edge=1.5))
     b.append(wash("#9aa3b0", [rrect(200, 190, 400, 214, 6)], d=0.75, wob=0.25))
     cloth = path("M196,194 Q190,150 230,138 Q300,124 370,138 Q410,150 404,194 Q300,206 196,194 Z")
@@ -450,20 +450,21 @@ def jul_wine():
     b.append(wash("#a9b4d4", [path("M70,330 Q170,250 280,282 Q390,230 532,300 L532,360 L70,360 Z")], d=0.45, wob=0.4))
     b.append(wash("#9cc27a", [path("M70,350 Q200,310 320,334 Q430,312 532,346 Q540,450 470,500 Q300,540 130,500 Q60,450 70,350 Z")],
                   d=0.55, edge=1.0, wob=0.4))
-    b.append(ink("#5f8a4a", [path(" ".join(f"M{300 + (i - 4) * 18},{352} Q{300 + (i - 4) * 50},{420} {300 + (i - 4) * 80},{510}"
-                                           for i in range(9)))], d=0.45, w=3, wob=0.3))
-    b.append(ink("#8a7a6a", [path("M70,470 L532,470 M110,470 L110,520 M200,470 L200,526 M300,470 L300,528 M400,470 L400,526 M490,470 L490,520")],
-                 d=0.5, w=4, wob=0.3))
+    hill = "M70,350 Q200,310 320,334 Q430,312 532,346 Q540,450 470,500 Q300,540 130,500 Q60,450 70,350 Z"
+    b.append(ink("#5f8a4a", [f'<clipPath id="vh"><path d="{hill}"/></clipPath><g clip-path="url(#vh)">'
+                             + path(" ".join(f"M60,{y} Q300,{y - 20} 540,{y}" for y in (378, 402, 430, 464, 504))) + "</g>"],
+                 d=0.45, w=3, wob=0.4))
 
     def glass(tf):
         return G([path("M-50,-130 Q-56,-40 0,-20 Q56,-40 50,-130 Z"), path("M-4,-22 L4,-22 L4,60 L-4,60 Z"),
                   ellipse(0, 64, 40, 9)], tf)
 
-    gl, gr = "translate(250,300) rotate(-12)", "translate(350,300) rotate(12)"
+    gl, gr = "translate(252,330) rotate(-12)", "translate(348,330) rotate(12)"
     b.append(wash("#e6ecf2", [glass(gl), glass(gr)], d=0.35, edge=1.6, wob=0.25))
     wine = lambda tf: G([path("M-53,-80 Q-48,-34 0,-22 Q48,-34 53,-80 Q0,-70 -53,-80 Z")], tf)
     b.append(wash("#9b2d3a", [wine(gl), wine(gr)], d=0.8, edge=1.1, wob=0.25))
-    b.append(ink("#e0a63a", [path("M300,150 L300,124 M276,160 L262,140 M324,160 L338,140")], d=0.75, w=4, wob=0.2))
+    b.append(ink("#8a94a6", [glass(gl), glass(gr)], d=0.5, w=2.5, wob=0.15))
+    b.append(ink("#e0a63a", [path("M300,180 L300,154 M276,190 L262,170 M324,190 L338,170")], d=0.75, w=4, wob=0.2))
     return svg(600, 600, "".join(b))
 
 

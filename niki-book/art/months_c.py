@@ -159,9 +159,9 @@ def aug_picnic():
 def aug_cowboyhat():
     b = bd(BUTTER, extra=[(ROSE, 130, 160, 50)])
     b.append(shadow(300, 470, 190, 16))
-    hat = path("M96,372 Q118,414 200,402 Q300,432 400,402 Q482,414 504,372 Q478,338 426,356 L408,350 "
+    hat = path("M92,316 Q100,404 200,400 Q300,430 400,400 Q500,404 508,316 Q478,354 426,356 L408,350 "
                "Q414,240 382,206 Q350,222 324,214 Q300,232 276,214 Q250,222 218,206 Q186,240 192,350 L174,356 "
-               "Q122,338 96,372 Z")
+               "Q122,354 92,316 Z")
     b.append(wash("#f08cb0", [hat], d=0.7, edge=1.1, wob=0.35, gran=0.12))
     b.append(wash("#c95a86", [path("M174,362 Q300,404 426,362 Q300,392 174,362 Z"), path("M282,226 Q300,250 318,226 Q300,236 282,226 Z")],
                   d=0.35, soft=0.25))
@@ -255,7 +255,7 @@ def sep_clocktower():
 
 
 def sep_ring():
-    hi = stroke("M246,338 Q262,316 296,312", 4)
+    hi = stroke("M256,318 Q262,290 284,276", 5)
     b = [reserve([hi])]
     b += bd(ROSE, extra=[(MINT, 470, 160, 55)])
     b.append(shadow(300, 458, 200, 16))
@@ -264,13 +264,13 @@ def sep_ring():
     b.append(wash("#8fb4cf", [dish_rim], d=0.65, edge=1.1, wob=0.3))
     b.append(wash("#d8e6ef", [ellipse(300, 374, 150, 56)], d=0.45, edge=0.9, wob=0.25))
     b.append(ink("#5b86ad", [path("M180,420 Q200,432 222,426 M380,428 Q402,432 420,420")], d=0.35, w=3, wob=0.4))
-    ring = path("M222,350 A78,40 0 1,0 378,350 A78,40 0 1,0 222,350 Z M240,352 A60,28 0 1,0 360,352 A60,28 0 1,0 240,352 Z",
+    ring = path("M246,330 A54,62 0 1,0 354,330 A54,62 0 1,0 246,330 Z M264,334 A36,44 0 1,0 336,334 A36,44 0 1,0 264,334 Z",
                 'fill-rule="evenodd"')
-    b.append(wash("#a3abb8", [ring], d=0.7, edge=1.2, wob=0.25, extra=KO))
-    b.append(ink("#7b8494", [path("M232,366 l6,-3 M260,384 l6,-2 M330,386 l6,-1 M362,370 l5,-3 M300,390 l6,0")],
+    b.append(wash("#9aa2b0", [ring], d=0.78, edge=1.2, wob=0.25, extra=KO))
+    b.append(ink("#6f7888", [path("M252,350 l5,-4 M262,372 l6,-2 M336,376 l6,-3 M348,350 l4,-5 M300,388 l6,0 M346,312 l3,-6")],
                  d=0.5, w=2.5, wob=0.2))
-    b.append(wash("#a3abb8", [path("M286,318 L292,300 L308,300 L314,318 Z")], d=0.75, wob=0.15))
-    gem = path("M282,296 a18,16 0 1,0 36,0 a18,16 0 1,0 -36,0 Z M290,290 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0 Z", 'fill-rule="evenodd"')
+    b.append(wash("#9aa2b0", [path("M282,274 L288,254 L312,254 L318,274 Z")], d=0.8, wob=0.15))
+    gem = path("M276,248 a24,20 0 1,0 48,0 a24,20 0 1,0 -48,0 Z M286,240 a5,5 0 1,1 10,0 a5,5 0 1,1 -10,0 Z", 'fill-rule="evenodd"')
     b.append(wash("#4fa8a0", [gem], d=0.85, wob=0.1, extra='dry="0"'))
     for x, y, r in ((400, 250, 18), (196, 240, 12), (430, 310, 9)):
         b.append(wash("#e8b53e", [sparkle(x, y, r)], d=0.75, wob=0.1))
@@ -288,13 +288,11 @@ def sep_beach():
                      ((110, 380, -10), (120, 378, 6), (130, 372, 18), (176, 344, -8), (186, 342, 10), (196, 342, 22),
                       (440, 356, -14), (452, 354, 4), (462, 354, 18), (480, 356, 26)))
     b.append(ink("#8a9a4a", [path(grass)], d=0.7, w=4, wob=0.3))
-    board = path("M318,518 L418,518 L338,360 L314,360 Z")
+    board = path("M306,522 L392,522 L328,352 L312,352 Z")
     b.append(wash("#b98a5c", [board], d=0.7, edge=1.0, wob=0.3))
-    planks = " ".join(f"M{318 + (314-318)*t:.0f},{518 + (360-518)*t:.0f} L{418 + (338-418)*t:.0f},{518 + (360-518)*t:.0f}"
-                      for t in (0.1, 0.22, 0.34, 0.46, 0.58, 0.7, 0.82))
-    b.append(ink("#8a5f3a", [path(planks)], d=0.5, w=2.5, wob=0.2))
-    b.append(ink("#8a5f3a", [path("M326,500 L326,470 M410,500 L410,470 M326,476 L338,400 M410,476 L364,400 "
-                                  "M338,406 L338,388 M364,406 L364,388")], d=0.5, w=3, wob=0.2))
+    planks = " ".join(f"M{306 + 6*t:.0f},{522 - 170*t:.0f} L{392 - 64*t:.0f},{522 - 170*t:.0f}"
+                      for t in (0.08, 0.18, 0.28, 0.38, 0.48, 0.58, 0.68, 0.78, 0.88))
+    b.append(ink("#8a5f3a", [path(planks)], d=0.45, w=2.5, wob=0.2))
     b.append(ink("#7a8494", [path("M180,180 q10,-10 20,0 q10,-10 20,0 M260,140 q7,-7 14,0 q7,-7 14,0")], d=0.6, w=3, wob=0.2))
     return svg(600, 600, "".join(b))
 
@@ -355,9 +353,13 @@ def oct_pasta():
     b.append(wash("#e6dfd2", [flour], d=0.35, edge=1.3, wob=0.3))
     b.append(wash("#f2c14a", [ellipse(220, 414, 20, 14)], d=0.85, wob=0.15))
     b.append(wash("#f0cf73", [nest], d=0.7, edge=1.1, wob=0.3))
-    swirls = " ".join(f"M{400 - 60 + i*8},{420 + 30 - i*4} Q{400 + i*6},{420 - 50 + i*6} {400 + 64 - i*6},{420 - 6 + i*3}"
-                      for i in range(7))
-    b.append(ink("#c99a3a", [path(swirls)], d=0.55, w=2.5, wob=0.3))
+    pts = []
+    for i in range(400):
+        t = i / 400 * 7 * math.pi
+        r = 58 * (1 - t / (8.5 * math.pi))
+        pts.append((400 + r * math.cos(t) + 9 * math.cos(4.3 * t), 418 + 0.56 * (r * math.sin(t) + 9 * math.sin(4.3 * t))))
+    swirls = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    b.append(ink("#c08a2a", [path(swirls)], d=0.6, w=3, wob=0.4))
     b.append(wash("#c9955a", [pin], d=0.72, edge=1.1, wob=0.25))
     b.append(ink(SOFTINK, [path("M150,250 l6,-4 M178,236 l4,-6 M438,226 l6,-2 M466,244 l2,-6")], d=0.5, w=4, wob=0.2))
     return svg(600, 600, "".join(b))
