@@ -162,21 +162,22 @@ def sundae():
 
 
 def cali(scene="kiss"):
-    """Sundae's big sister: a grown-up red labradoodle with long dark ears and a shaggy beard."""
-    from svgkit import scallop, mirror
-    head = path(scallop(300, 200, 88, 80, 0, 360, 16, 8) + " Z")
-    body = path(scallop(300, 440, 116, 116, 0, 360, 20, 8) + " Z")
-    neck = ellipse(300, 318, 82, 60)
-    haunch = [ellipse(194, 500, 44, 46), ellipse(406, 500, 44, 46)]
-    legs = [stroke("M266,440 L262,538", 46), stroke("M334,440 L338,538", 46)]
-    paws = [path(scallop(258, 548, 30, 17, 0, 360, 9, 5) + " Z"), path(scallop(342, 548, 30, 17, 0, 360, 9, 5) + " Z")]
-    tail = ellipse(446, 452, 28, 54, rot=28)
-    muzzle = ellipse(300, 262, 54, 44)
-    lear = ("M228,158 Q190,156 182,198 Q170,240 178,280 Q166,320 184,352 Q202,376 226,360 "
-            "Q246,338 238,300 Q248,258 240,218 Q246,184 228,158 Z")
-    ears = [path(lear), path(mirror(lear, 600))]
-    dog = [head, body, neck, tail, muzzle] + haunch + legs + paws
-    b = [f'<g reserve="1">{"".join(dog + ears)}</g>']
+    """Sundae's big sister: a grown-up red labradoodle. Her domed head flows straight down into long ears."""
+    from svgkit import scallop
+    # one continuous head shape: dome on top, sides falling into the ears, chin/beard between them
+    headmass = ("M300,112 C372,112 414,156 414,206 C416,246 428,290 420,326 C414,354 382,360 370,340 "
+                "C360,316 362,292 354,262 C346,300 326,322 300,322 C274,322 254,300 246,262 "
+                "C238,292 240,318 230,340 C218,360 186,354 180,326 C172,290 184,246 186,206 C186,156 228,112 300,112 Z")
+    face_win = ("M300,160 C340,160 356,190 356,224 C356,250 346,268 334,286 C324,300 314,306 300,306 "
+                "C286,306 276,300 266,286 C254,268 244,250 244,224 C244,190 260,160 300,160 Z")
+    body = path(scallop(300, 450, 116, 112, 0, 360, 20, 8) + " Z")
+    neck = ellipse(300, 362, 70, 40)
+    haunch = [ellipse(194, 508, 44, 44), ellipse(406, 508, 44, 44)]
+    legs = [stroke("M266,450 L262,540", 46), stroke("M334,450 L338,540", 46)]
+    paws = [path(scallop(258, 550, 30, 17, 0, 360, 9, 5) + " Z"), path(scallop(342, 550, 30, 17, 0, 360, 9, 5) + " Z")]
+    tail = ellipse(446, 462, 28, 54, rot=28)
+    dog = [path(headmass), body, neck, tail] + haunch + legs + paws
+    b = [f'<g reserve="1">{"".join(dog)}</g>']
     if scene == "beach":
         b.append(wash(SKY, [ellipse(300, 320, 240, 232)], d=0.4, soft=0.5, extra='keepout="1"'))
         b.append(wash("#7fb3cf", [path("M70,330 Q300,300 530,330 L540,430 Q300,410 60,430 Z")], d=0.5, soft=0.15, extra='keepout="1"'))
@@ -185,45 +186,42 @@ def cali(scene="kiss"):
     else:
         b.append(wash(ROSE, [ellipse(300, 330, 240, 232)], d=0.4, soft=0.5, extra='keepout="1"'))
         b.append(wash(BUTTER, [ellipse(118, 160, 52, 44), ellipse(500, 500, 46, 40)], d=0.3, soft=0.6, extra='keepout="1"'))
-    b.append(wash("#9aa3b8", [ellipse(300, 560, 160, 14)], d=0.4, soft=0.4))
-    # coat: warm red all over, deeper on the body, lighter shaggy beard
-    b.append(wash("#c9976c", dog + ears, d=0.65, edge=1.2, wob=0.35, gran=0.08))
-    b.append(wash("#a8613a", [body, ellipse(300, 350, 80, 48), tail] + haunch + legs + ears, d=0.55, edge=1.0, wob=0.35, gran=0.1))
-    b.append(wash("#a8613a", [path("M210,196 Q212,124 300,116 Q388,124 390,196 Q392,250 372,292 Q356,250 350,214 "
-                                   "Q326,184 300,184 Q274,184 250,214 Q244,250 228,292 Q208,250 210,196 Z")],
-                  d=0.42, soft=0.35, wob=0.3))
-    b.append(wash("#94532e", [ellipse(300, 548, 14, 20), ellipse(194, 540, 34, 8), ellipse(406, 540, 34, 8),
-                              ellipse(258, 562, 28, 5), ellipse(342, 562, 28, 5)], d=0.35, soft=0.5))
-    # long ears in a deeper brown, outlined so they read apart from the head
-    b.append(wash("#6e3c22", [ellipse(208, 320, 30, 44), ellipse(392, 320, 30, 44)], d=0.45, soft=0.45))
-    b.append(wash("#9a5630", [ellipse(236, 236, 10, 34), ellipse(364, 236, 10, 34)], d=0.25, soft=0.6))
-    b.append(ink("#b0714c", ears, d=0.45, w=2.2, wob=0.3))
-    b.append(ink("#9a5630", [path("M200,200 q-10,40 -4,80 q-8,30 2,60 M218,206 q-6,40 0,90 M400,200 q10,40 4,80 q8,30 -2,60 M382,206 q6,40 0,90")],
-                 d=0.4, w=2.2, wob=0.4))
-    # collar and tag
-    b.append(wash("#4a3550", [path("M226,316 Q300,340 374,316 L376,332 Q300,358 224,332 Z")], d=0.85, wob=0.2, extra='dry="0"'))
-    b.append(wash("#d8a640", [circle(300, 360, 10)], d=0.75, wob=0.1))
+    b.append(wash("#9aa3b8", [ellipse(300, 566, 160, 14)], d=0.4, soft=0.4))
+    # coat: one warm brown over everything, deeper on the dome/ears and body, lighter grizzled face
+    b.append(wash("#c9976c", dog, d=0.65, edge=1.2, wob=0.35, gran=0.08))
+    b.append(wash("#a8613a", [path(headmass + " " + face_win, 'fill-rule="evenodd"'), body, neck, tail] + haunch + legs,
+                  d=0.5, soft=0.12, wob=0.35, gran=0.1))
+    b.append(wash("#b07a52", [path(face_win)], d=0.35, soft=0.45, wob=0.3))
+    b.append(wash("#6e3c22", [ellipse(204, 322, 24, 34), ellipse(396, 322, 24, 34)], d=0.4, soft=0.45))
+    b.append(wash("#94532e", [ellipse(300, 556, 14, 20), ellipse(194, 548, 34, 8), ellipse(406, 548, 34, 8),
+                              ellipse(258, 564, 28, 5), ellipse(342, 564, 28, 5)], d=0.35, soft=0.5))
+    # hair falling from the dome down the ears, shaggy brows and beard
+    strands = ("M236,140 Q206,200 204,270 Q200,310 208,336 M222,170 Q194,240 196,300 "
+               "M364,140 Q394,200 396,270 Q400,310 392,336 M378,170 Q406,240 404,300 "
+               "M270,128 Q284,142 300,136 Q316,142 330,128 "
+               "M252,194 Q268,184 286,192 M314,192 Q332,184 348,194 M258,164 q6,14 2,30 M276,158 q4,12 2,24 M324,158 q-4,12 -2,24 "
+               "M342,164 q-6,14 -2,30 M246,232 q8,12 6,28 M354,232 q-8,12 -6,28 "
+               "M272,288 q-2,10 4,18 M288,296 q0,10 2,14 M312,296 q0,10 -2,14 M328,288 q2,10 -4,18 "
+               "M268,412 q6,10 0,20 M332,412 q-6,10 0,20 M300,440 q6,10 0,20")
+    b.append(ink("#8f4e2a", [path(strands)], d=0.45, w=2.4, wob=0.45))
+    b.append(ink("#b0714c", [path(headmass), path(scallop(300, 450, 116, 112, 20, 160, 10, 8))] + paws, d=0.45, w=2.2, wob=0.3))
+    # collar between the ears
+    b.append(wash("#4a3550", [path("M262,338 Q300,352 338,338 L340,354 Q300,370 260,354 Z")], d=0.85, wob=0.2, extra='dry="0"'))
+    b.append(wash("#d8a640", [circle(300, 378, 9)], d=0.75, wob=0.1))
     eye = lambda x, y: path(f"M{x-11},{y} a11,12 0 1,0 22,0 a11,12 0 1,0 -22,0 Z "
                             f"M{x-1},{y-7} a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0 Z", 'fill-rule="evenodd"')
-    b.append(wash("#2a160e", [eye(266, 204), eye(334, 204)], d=1.0, wob=0.05, edge=0.3, extra='dry="0"'))
-    b.append(wash("#3a1e1a", [path("M276,236 Q300,222 324,236 Q326,258 300,266 Q274,258 276,236 Z")],
+    b.append(wash("#2a160e", [eye(270, 212), eye(330, 212)], d=1.0, wob=0.05, edge=0.3, extra='dry="0"'))
+    b.append(wash("#3a1e1a", [path("M278,244 Q300,232 322,244 Q324,264 300,272 Q276,264 278,244 Z")],
                   d=0.95, wob=0.08, extra='dry="0"'))
-    b.append(wash(BLUSH, [ellipse(250, 270, 13, 8), ellipse(350, 270, 13, 8)], d=0.4, soft=0.5))
-    b.append(solid(ink(INKC, [path("M300,266 L300,274 M288,278 Q294,286 300,274 Q306,286 312,278")], d=0.75, w=3, wob=0.06)))
-    # shaggy strands: brows, beard, topknot
-    strands = ("M244,186 Q262,176 282,184 M318,184 Q338,176 356,186 "
-               "M262,292 q-4,12 2,22 M282,300 q-2,12 2,20 M318,300 q2,12 -2,20 M338,292 q4,12 -2,22 "
-               "M276,132 q10,-12 22,-4 M300,126 q10,-10 22,0 M262,146 q8,-10 18,-4 "
-               "M268,400 q6,10 0,20 M332,400 q-6,10 0,20 M300,430 q6,10 0,20")
-    b.append(ink("#9a5630", [path(strands)], d=0.5, w=2.5, wob=0.4))
-    b.append(ink("#b0714c", [head, body] + paws, d=0.45, w=2.2, wob=0.3))
+    b.append(wash(BLUSH, [ellipse(256, 260, 12, 7), ellipse(344, 260, 12, 7)], d=0.4, soft=0.5))
+    b.append(solid(ink(INKC, [path("M300,272 L300,279 M289,283 Q295,290 300,279 Q305,290 311,283")], d=0.75, w=2.8, wob=0.06)))
     if scene == "beach":
-        b.append(wash("#d8e04a", [circle(140, 534, 30)], d=0.8, wob=0.2))
-        b.append(solid(ink("#8f9a2a", [path("M118,518 Q138,534 118,552 M162,516 Q142,534 162,554")], d=0.5, w=2.5, wob=0.1)))
+        b.append(wash("#d8e04a", [circle(140, 540, 30)], d=0.8, wob=0.2))
+        b.append(solid(ink("#8f9a2a", [path("M118,524 Q138,540 118,558 M162,522 Q142,540 162,560")], d=0.5, w=2.5, wob=0.1)))
     else:
         heart = lambda x, y, s: path(f"M{x},{y} c{-8*s},{-14*s} {-28*s},{-6*s} {-20*s},{10*s} l{20*s},{18*s} "
                                      f"l{20*s},{-18*s} c{8*s},{-16*s} {-12*s},{-24*s} {-20*s},{-10*s} Z")
-        b.append(wash("#e05a6a", [heart(450, 140, 1.4), heart(492, 96, 0.9), heart(140, 290, 0.8)], d=0.7, wob=0.25))
+        b.append(wash("#e05a6a", [heart(460, 140, 1.4), heart(502, 96, 0.9), heart(130, 290, 0.8)], d=0.7, wob=0.25))
     return svg(600, 600, "".join(b))
 
 
