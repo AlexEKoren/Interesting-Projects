@@ -161,6 +161,61 @@ def sundae():
     return svg(600, 600, "".join(b))
 
 
+def cali(scene="kiss"):
+    """Sundae's big sister: a red-brown labradoodle, same fluffy build."""
+    from svgkit import mirror
+    head, body, hip, legs, paws, tail = sundae_shapes()
+    tailtip = ellipse(498, 434, 22, 18)
+    dog = [head, body, hip, tailtip] + legs + paws + tail
+    lear = ("M224,188 Q186,190 178,232 Q166,256 176,280 Q162,304 174,328 Q164,354 182,372 "
+            "Q198,392 222,380 Q246,366 242,334 Q250,302 240,272 Q248,240 236,204 Z")
+    ears = [path(lear), path(mirror(lear, 600))]
+    b = [f'<g reserve="1">{"".join(dog + ears)}</g>']
+    if scene == "beach":
+        b.append(wash(SKY, [ellipse(300, 320, 240, 232)], d=0.4, soft=0.5, extra='keepout="1"'))
+        b.append(wash("#7fb3cf", [path("M70,330 Q300,300 530,330 L540,430 Q300,410 60,430 Z")], d=0.5, soft=0.15, extra='keepout="1"'))
+        b.append(wash("#ecd29e", [path("M56,430 Q300,404 544,430 Q520,560 300,566 Q80,560 56,430 Z")], d=0.5, soft=0.15, extra='keepout="1"'))
+        b.append(ink("#ffffff", [path("M110,360 q20,-8 40,0 M420,350 q20,-8 40,0 M470,392 q16,-6 32,0")], d=0.0))
+        b.append(ink("#5f93b3", [path("M100,372 q20,-8 40,0 M430,362 q20,-8 40,0 M470,402 q16,-6 32,0")], d=0.45, w=3, wob=0.4))
+    else:
+        b.append(wash(ROSE, [ellipse(300, 330, 240, 232)], d=0.4, soft=0.5, extra='keepout="1"'))
+        b.append(wash(BUTTER, [ellipse(118, 160, 52, 44), ellipse(490, 480, 46, 40)], d=0.3, soft=0.6, extra='keepout="1"'))
+    b.append(wash("#9aa3b8", [ellipse(318, 556, 150, 14)], d=0.4, soft=0.4))
+    # warm red-brown coat, lighter on the muzzle
+    b.append(wash("#e0a878", dog, d=0.55, edge=1.2, wob=0.35, gran=0.08))
+    cap = path("M196,236 Q200,150 300,140 Q400,150 404,236 Q370,250 340,262 Q300,240 260,262 Q230,250 196,236 Z")
+    b.append(wash("#c2703f", [cap, body, hip, tailtip] + legs + tail, d=0.55, edge=1.0, wob=0.35, gran=0.1))
+    b.append(wash("#c2703f", paws, d=0.3, wob=0.3))
+    b.append(wash("#8f4a2a", [ellipse(300, 342, 74, 14), ellipse(300, 520, 14, 26), ellipse(410, 520, 40, 10),
+                              ellipse(256, 556, 30, 6), ellipse(350, 556, 30, 6)], d=0.35, soft=0.5))
+    b.append(wash("#9a4f2c", ears, d=0.8, edge=1.1, wob=0.35))
+    b.append(ink("#7a3c20", [path("M190,250 q8,10 0,20 M186,300 q8,10 0,20 M410,250 q-8,10 0,20 M414,300 q-8,10 0,20")],
+                 d=0.45, w=3, wob=0.3))
+    b.append(ink("#b0714c", [head, body, hip] + paws + [tailtip], d=0.5, w=2.5, wob=0.3))
+    eye = lambda x, y: path(f"M{x-10},{y} a10,12 0 1,0 20,0 a10,12 0 1,0 -20,0 Z "
+                            f"M{x-1},{y-7} a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0 Z", 'fill-rule="evenodd"')
+    b.append(wash("#1d120e", [eye(262, 240), eye(338, 240)], d=1.0, wob=0.05, edge=0.3, extra='dry="0"'))
+    b.append(wash("#4a2420", [path("M280,282 Q300,270 320,282 Q322,300 300,308 Q278,300 280,282 Z")],
+                  d=0.95, wob=0.08, extra='dry="0"'))
+    b.append(wash(BLUSH, [ellipse(250, 310, 13, 8), ellipse(350, 310, 13, 8)], d=0.45, soft=0.5))
+    b.append(solid(ink(INKC, [path("M300,308 L300,316 M288,318 Q294,326 300,316 Q306,326 312,318")], d=0.75, w=3, wob=0.06)))
+    curls = []
+    for x, y in ((276, 156), (300, 146), (324, 156), (288, 172), (312, 172), (262, 380), (300, 392), (338, 380),
+                 (280, 420), (320, 424), (300, 456), (250, 546), (262, 546), (344, 546), (356, 546), (490, 430)):
+        curls.append(f"M{x-6},{y} q6,-9 12,0")
+    b.append(ink("#9a5a38", [path(" ".join(curls))], d=0.5, w=2.5, wob=0.35))
+    if scene == "beach":
+        b.append(wash("#d8e04a", [circle(150, 532, 30)], d=0.8, wob=0.2))
+        b.append(ink("#ffffff", [path("M182,520 Q200,534 182,550")], d=0.0))
+        b.append(ink("#f4f6e0", [path("M180,522 Q198,534 180,548 M220,520 Q202,534 220,548")], d=0.0))
+        b.append(solid(ink("#8f9a2a", [path("M128,516 Q148,532 128,550 M172,514 Q152,532 172,552")], d=0.5, w=2.5, wob=0.1)))
+    else:
+        heart = lambda x, y, s: path(f"M{x},{y} c{-8*s},{-14*s} {-28*s},{-6*s} {-20*s},{10*s} l{20*s},{18*s} "
+                                     f"l{20*s},{-18*s} c{8*s},{-16*s} {-12*s},{-24*s} {-20*s},{-10*s} Z")
+        b.append(wash("#e05a6a", [heart(440, 150, 1.4), heart(480, 110, 0.9), heart(150, 300, 0.8)], d=0.7, wob=0.25))
+    return svg(600, 600, "".join(b))
+
+
 # ======================================================================= the two of us
 def us():
     b = backdrop(ROSE, 300, 300, 230, [(PEACH, 120, 140, 50), (SKY, 480, 470, 55)])
@@ -331,7 +386,7 @@ def leaves():
 
 
 PIECES = {
-    "niki_run": (niki_run, 1100), "sundae": (sundae, 900), "us": (us, 800), "matcha": (matcha, 700),
+    "niki_run": (niki_run, 1100), "sundae": (sundae, 900), "cali_kiss": (lambda: cali("kiss"), 800), "cali_beach": (lambda: cali("beach"), 800), "us": (us, 800), "matcha": (matcha, 700),
     "dumbo": (dumbo, 700), "pie": (pie, 700), "backgammon": (backgammon, 700), "medal": (medal, 600),
     "leaves": (leaves, 1200),
 }
