@@ -100,7 +100,7 @@ def build(m):
 <body class="preview">
 <div class="spread">
   <section class="page left" id="p1">
-    <div class="month-head" style="left:300px; top:84px"><div class="year">{m['year']}</div><h1>{m['name']}</h1></div>
+    <div class="month-head" style="left:300px; top:96px"><h1>{m['name']}</h1></div>
     {left_art}
     <div class="col" id="colL" style="left:300px; top:232px; width:404px; height:668px"></div>
   </section>

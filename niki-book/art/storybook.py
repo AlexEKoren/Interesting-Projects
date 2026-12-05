@@ -187,17 +187,19 @@ def cali(scene="kiss"):
         b.append(wash(BUTTER, [ellipse(118, 160, 52, 44), ellipse(500, 500, 46, 40)], d=0.3, soft=0.6, extra='keepout="1"'))
     b.append(wash("#9aa3b8", [ellipse(300, 560, 160, 14)], d=0.4, soft=0.4))
     # coat: warm red all over, deeper on the body, lighter shaggy beard
-    b.append(wash("#dca172", dog, d=0.55, edge=1.2, wob=0.35, gran=0.08))
-    b.append(wash("#c0743f", [body, neck, tail] + haunch + legs, d=0.5, edge=1.0, wob=0.35, gran=0.1))
-    b.append(wash("#c98250", [path("M212,196 Q214,126 300,118 Q386,126 388,196 Q358,214 330,228 Q300,214 270,228 Q242,214 212,196 Z")],
-                  d=0.45, wob=0.3))
+    b.append(wash("#c9976c", dog + ears, d=0.65, edge=1.2, wob=0.35, gran=0.08))
+    b.append(wash("#a8613a", [body, ellipse(300, 350, 80, 48), tail] + haunch + legs + ears, d=0.55, edge=1.0, wob=0.35, gran=0.1))
+    b.append(wash("#a8613a", [path("M210,196 Q212,124 300,116 Q388,124 390,196 Q392,250 372,292 Q356,250 350,214 "
+                                   "Q326,184 300,184 Q274,184 250,214 Q244,250 228,292 Q208,250 210,196 Z")],
+                  d=0.42, soft=0.35, wob=0.3))
     b.append(wash("#94532e", [ellipse(300, 548, 14, 20), ellipse(194, 540, 34, 8), ellipse(406, 540, 34, 8),
                               ellipse(258, 562, 28, 5), ellipse(342, 562, 28, 5)], d=0.35, soft=0.5))
     # long ears in a deeper brown, outlined so they read apart from the head
-    b.append(wash("#8a4322", ears, d=0.82, edge=1.2, wob=0.3))
-    b.append(ink("#5e2c14", ears, d=0.5, w=2.5, wob=0.3))
-    b.append(ink("#6e3a1c", [path("M196,230 q8,14 0,28 M190,290 q8,14 0,28 M404,230 q-8,14 0,28 M410,290 q-8,14 0,28")],
-                 d=0.45, w=2.5, wob=0.3))
+    b.append(wash("#6e3c22", [ellipse(208, 320, 30, 44), ellipse(392, 320, 30, 44)], d=0.45, soft=0.45))
+    b.append(wash("#9a5630", [ellipse(236, 236, 10, 34), ellipse(364, 236, 10, 34)], d=0.25, soft=0.6))
+    b.append(ink("#b0714c", ears, d=0.45, w=2.2, wob=0.3))
+    b.append(ink("#9a5630", [path("M200,200 q-10,40 -4,80 q-8,30 2,60 M218,206 q-6,40 0,90 M400,200 q10,40 4,80 q8,30 -2,60 M382,206 q6,40 0,90")],
+                 d=0.4, w=2.2, wob=0.4))
     # collar and tag
     b.append(wash("#4a3550", [path("M226,316 Q300,340 374,316 L376,332 Q300,358 224,332 Z")], d=0.85, wob=0.2, extra='dry="0"'))
     b.append(wash("#d8a640", [circle(300, 360, 10)], d=0.75, wob=0.1))
