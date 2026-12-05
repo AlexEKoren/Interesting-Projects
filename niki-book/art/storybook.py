@@ -107,31 +107,57 @@ def niki_run():
 
 
 # ======================================================================= Sundae
+def sundae_shapes():
+    from svgkit import scallop, mirror
+    head = path(scallop(300, 236, 110, 98, 0, 360, 18, 9) + " Z")
+    body = path(scallop(306, 432, 112, 108, 0, 360, 20, 8) + " Z")
+    hip = path(scallop(378, 478, 66, 54, 0, 360, 12, 7) + " Z")
+    legs = [stroke("M262,450 L258,532", 50), stroke("M342,450 L346,532", 50)]
+    paws = [path(scallop(256, 540, 34, 20, 0, 360, 10, 5) + " Z"), path(scallop(350, 540, 34, 20, 0, 360, 10, 5) + " Z")]
+    tail = [stroke("M430,482 Q470,476 492,444", 26)]
+    return head, body, hip, legs, paws, tail
+
+
 def sundae():
-    b = backdrop(MINT, 300, 320, 225, [(PEACH, 470, 170, 55)])
-    b.append(wash("#9aa3b8", [ellipse(300, 528, 130, 13)], d=0.38, soft=0.4))
-    body = path("M218,508 Q206,410 256,368 L344,368 Q394,410 382,508 Q300,526 218,508 Z")
-    paws = [ellipse(266, 510, 28, 17), ellipse(334, 510, 28, 17)]
-    head = ellipse(300, 268, 104, 92)
-    tail = path("M380,470 Q420,450 418,412 Q436,440 424,470 Q410,490 384,492 Z")
-    b.append(wash("#e6d3bd", [body, head, tail] + paws, d=0.6, edge=1.1, wob=0.35, gran=0.12))
-    b.append(wash("#b7a48f", [ellipse(300, 366, 66, 12), ellipse(300, 498, 24, 10), ellipse(244, 466, 9, 30)],
-                  d=0.3, soft=0.45))
-    lear = "M222,214 Q180,232 182,312 Q186,372 226,368 Q254,356 248,298 Q244,240 222,214 Z"
-    rear = "M378,214 Q420,232 418,312 Q414,372 374,368 Q346,356 352,298 Q356,240 378,214 Z"
-    b.append(wash(CHOC, [path(lear), path(rear), ellipse(352, 430, 30, 22, rot=-20)], d=0.85, edge=1.1, wob=0.35))
-    b.append(wash(CHOC_L, [ellipse(262, 262, 34, 30, rot=-12), ellipse(338, 262, 34, 30, rot=12)], d=0.7, wob=0.3))
-    eye = lambda x, y: path(f"M{x-9},{y} a9,11 0 1,0 18,0 a9,11 0 1,0 -18,0 Z "
-                            f"M{x-1},{y-5} a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0 Z", 'fill-rule="evenodd"')
-    b.append(wash("#1f1410", [eye(266, 268), eye(334, 268)], d=1.0, wob=0.06, edge=0.3, extra='dry="0"'))
-    b.append(wash("#4a2a26", [path("M286,298 Q300,290 314,298 Q314,312 300,318 Q286,312 286,298 Z")], d=0.95, wob=0.1, extra='dry="0"'))
-    b.append(wash("#ef8f9a", [ellipse(300, 336, 7, 6)], d=0.6, soft=0.1))
-    b.append(wash(BLUSH, [ellipse(238, 308, 13, 8), ellipse(362, 308, 13, 8)], d=0.45, soft=0.5))
-    b.append(solid(ink(INKC, [path("M300,318 L300,326 M286,322 Q293,332 300,326 Q307,332 314,322")], d=0.8, w=3, wob=0.06)))
-    b.append(ink("#a48c76", [path("M270,180 Q280,168 292,178 Q300,164 310,178 Q322,168 330,180"),
-                             path("M276,420 Q286,430 296,420 M300,444 Q310,454 320,444"),
-                             path("M254,512 L254,522 M266,514 L266,524 M334,514 L334,524 M346,512 L346,522")],
-                 d=0.55, w=2.5, wob=0.4))
+    from svgkit import mirror
+    head, body, hip, legs, paws, tail = sundae_shapes()
+    dog = [head, body, hip, ellipse(498, 434, 22, 18)] + legs + paws + tail
+    b = [f'<g reserve="1">{"".join(dog)}</g>']
+    b.append(wash(ROSE, [ellipse(300, 330, 240, 232)], d=0.4, soft=0.5, extra='keepout="1"'))
+    b.append(wash(PEACH, [ellipse(490, 160, 56, 48), ellipse(118, 470, 50, 42)], d=0.28, soft=0.6, extra='keepout="1"'))
+    b.append(wash("#9aa3b8", [ellipse(318, 556, 150, 14)], d=0.4, soft=0.4))
+    # white fluff, defined by cool grey shading
+    b.append(wash("#f3f0ec", dog, d=0.35, edge=1.4, wob=0.35, gran=0.05))
+    b.append(wash("#c3c8d4", [ellipse(300, 340, 74, 14), ellipse(300, 520, 14, 26),
+                              ellipse(256, 556, 30, 6), ellipse(350, 556, 30, 6), ellipse(410, 520, 40, 10)], d=0.35, soft=0.5))
+    muzzle = ellipse(300, 296, 54, 42)
+    b.append(f'<g reserve="1">{muzzle}<path d="M288,140 Q300,130 312,140 L314,240 Q300,250 286,240 Z"/></g>')
+    # long wavy chocolate ears, eye patches joining them, saddle and tail base
+    lear = ("M224,188 Q186,190 178,232 Q166,256 176,280 Q162,304 174,328 Q164,354 182,372 "
+            "Q198,392 222,380 Q246,366 242,334 Q250,302 240,272 Q248,240 236,204 Z")
+    rear = mirror(lear, 600)
+    lpatch = "M220,196 Q262,182 290,210 Q298,234 292,256 Q278,266 260,266 Q238,266 228,260 Q214,232 220,196 Z"
+    b.append(wash("#5e3628", [path(lpatch), path(mirror(lpatch, 600))], d=0.8, edge=1.0, wob=0.25))
+    b.append(wash("#3f2219", [path(lear), path(rear),
+                              path("M378,418 Q424,408 440,450 Q446,492 414,506 Q384,498 376,462 Q372,436 378,418 Z"),
+                              stroke("M430,482 Q458,480 476,462", 26)], d=0.88, edge=1.1, wob=0.35))
+    b.append(ink("#c9bfb8", [head, body, hip] + paws + [ellipse(498, 434, 22, 18)], d=0.55, w=2.5, wob=0.3))
+    b.append(ink("#6b4232", [path("M190,250 q8,10 0,20 M186,300 q8,10 0,20 M410,250 q-8,10 0,20 M414,300 q-8,10 0,20")],
+                 d=0.45, w=3, wob=0.3))
+    # eyes: deep blue-grey with a catchlight
+    eye = lambda x, y: path(f"M{x-10},{y} a10,12 0 1,0 20,0 a10,12 0 1,0 -20,0 Z "
+                            f"M{x-1},{y-7} a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0 Z", 'fill-rule="evenodd"')
+    b.append(wash("#101016", [eye(262, 240), eye(338, 240)], d=1.0, wob=0.05, edge=0.3, extra='dry="0"'))
+    b.append(wash("#4a2724", [path("M280,282 Q300,270 320,282 Q322,300 300,308 Q278,300 280,282 Z")],
+                  d=0.95, wob=0.08, extra='dry="0"'))
+    b.append(wash(BLUSH, [ellipse(250, 310, 13, 8), ellipse(350, 310, 13, 8)], d=0.4, soft=0.5))
+    b.append(solid(ink(INKC, [path("M300,308 L300,316 M288,318 Q294,326 300,316 Q306,326 312,318")], d=0.75, w=3, wob=0.06)))
+    # curly fur marks
+    curls = []
+    for x, y in ((276, 156), (300, 146), (324, 156), (288, 172), (312, 172), (262, 380), (300, 392), (338, 380),
+                 (280, 420), (320, 424), (300, 456), (250, 546), (262, 546), (344, 546), (356, 546), (490, 430)):
+        curls.append(f"M{x-6},{y} q6,-9 12,0")
+    b.append(ink("#b0a69f", [path(" ".join(curls))], d=0.5, w=2.5, wob=0.35))
     return svg(600, 600, "".join(b))
 
 

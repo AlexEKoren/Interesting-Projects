@@ -12,6 +12,8 @@ const fs = require('fs');
   const page = await browser.newPage({ viewport: { width: 1536, height: 960 }, deviceScaleFactor: scale });
   await page.goto('file://' + path.resolve(html));
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => !document.querySelector('#pool') || document.body.dataset.fit);
+  console.log('fit', await page.evaluate(() => document.body.dataset.fit || '-'));
   await page.waitForTimeout(300);
   const pages = await page.$$('.page');
   // print pages: no preview gutter shading
@@ -23,6 +25,7 @@ const fs = require('fs');
   const prev = await browser.newPage({ viewport: { width: 1536, height: 960 }, deviceScaleFactor: 1.25 });
   await prev.goto('file://' + path.resolve(html));
   await prev.evaluate(() => document.fonts.ready);
+  await prev.waitForFunction(() => !document.querySelector('#pool') || document.body.dataset.fit);
   await prev.waitForTimeout(300);
   await (await prev.$('.spread')).screenshot({ path: `${outBase}-spread.png` });
   await browser.close();
