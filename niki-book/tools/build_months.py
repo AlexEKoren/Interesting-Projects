@@ -38,9 +38,11 @@ function fitText() {
   for (let fs = sparse ? 20.5 : 17.5; fs >= 12.5 && best === null; fs -= 0.25) {
     document.documentElement.style.setProperty('--fs', fs + 'px');
     let score = Infinity;
-    for (let k = 1; k < entries.length; k++) {
+    const ks = document.body.dataset.split !== undefined ? [+document.body.dataset.split]
+             : [...Array(entries.length - 1).keys()].map(i => i + 1);
+    for (const k of ks) {
       place(k);
-      const fl = natural(L) / maxL, fr = natural(R) / maxR;
+      const fl = maxL ? natural(L) / maxL : 0, fr = maxR ? natural(R) / maxR : 0;
       if (fl <= 1 && fr <= 1 && Math.abs(fl - fr) < score) { score = Math.abs(fl - fr); best = fs; bestK = k; }
     }
   }
@@ -56,9 +58,9 @@ function fitText() {
 
 function box(el) { return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; }
 
-function addArt(page, src, x, y, w, rot, cap, capSide) {
+function addArt(page, src, x, y, w, rot, cap, capSide, z) {
   const d = document.createElement('div');
-  d.className = 'art';
+  d.className = 'art' + (z ? ' ' + z : '');
   d.style.cssText = `left:${x}px; top:${y}px; width:${w}px; transform:rotate(${rot}deg)`;
   const im = document.createElement('img'); im.src = src; d.appendChild(im);
   page.appendChild(d);
@@ -75,10 +77,25 @@ function addArt(page, src, x, y, w, rot, cap, capSide) {
   return { x, y, w, h: d.offsetHeight };
 }
 
+function manual(spec) {
+  // hand-placed art: [{src, page, x, y, w, rot, z: 'under'|'over', cap, cx, cy, cr}] in page coordinates
+  for (const it of spec.manual) {
+    const page = document.querySelector(it.page === 'L' ? '#p1' : '#p2');
+    addArt(page, it.src, it.x, it.y, it.w, it.rot || 0, null, 0, it.z || '');
+    if (it.cap) {
+      const n = document.createElement('div');
+      n.className = 'note'; n.innerHTML = it.cap;
+      n.style.cssText = `left:${it.cx}px; top:${it.cy}px; transform:rotate(${it.cr || 0}deg); z-index:4`;
+      page.appendChild(n);
+    }
+  }
+}
+
 async function layout() {
   const spec = JSON.parse(document.querySelector('#artspec').textContent);
   const imgs = {};
   await Promise.all(spec.all.map(src => { const im = new Image(); im.src = src; imgs[src] = im; return loaded(im); }));
+  if (spec.manual) return manual(spec);
   const aspect = src => imgs[src].naturalWidth / imgs[src].naturalHeight || 1;
   const BOTTOM = 932;
   for (const pid of ['L', 'R']) {
@@ -186,8 +203,14 @@ def art_spec(m):
     n = len(m["entries"])
     nm = m.get("nmotifs", {"L": 6 if n <= 7 else 4, "R": 6 if n <= 7 else 4})
     allsrc = sorted({i["src"] for i in out} | set(fill.values()) | set(motifs))
-    return json.dumps(dict(items=out, fill=fill, motifs=motifs, nmotifs=nm, all=allsrc,
-                           seed=sum(map(ord, m["key"])) * 977))
+    spec = dict(items=out, fill=fill, motifs=motifs, nmotifs=nm, all=allsrc, seed=sum(map(ord, m["key"])) * 977)
+    if m.get("manual"):
+        # src may be a bare key ("jan_raccoon" -> bare), "sb:key" (with backdrop) or a path
+        def msrc(k):
+            return k if "/" in k else (f"../art/png/sb_{k[3:]}.png" if k.startswith("sb:") else f"../art/png/bare/sb_{k}.png")
+        spec["manual"] = [{**it, "src": msrc(it["src"])} for it in m["manual"]]
+        spec["all"] = sorted({it["src"] for it in spec["manual"]})
+    return json.dumps(spec)
 
 
 def build(m):
@@ -200,16 +223,18 @@ def build(m):
 .col .date {{ font-size: calc(var(--fs, 15.5px) * .8); }}
 #pool {{ display: none; }}
 .col .entry {{ margin-bottom: calc(var(--fs, 15.5px) * 1.15); }}
-.col .entry:last-child {{ margin-bottom: 0; }}</style>
+.col .entry:last-child {{ margin-bottom: 0; }}
+.col, .month-head {{ z-index: 2; }} .art.under {{ z-index: 1; }} .art.over {{ z-index: 3; }}
+{m.get('css', '')}</style>
 </head>
-<body class="preview">
+<body class="preview"{f' data-split="{m["split"]}"' if "split" in m else ""}>
 <div class="spread">
   <section class="page left" id="p1">
-    <div class="month-head" style="left:300px; top:96px"><h1>{m['name']}</h1></div>
-    <div class="col" id="colL" style="left:300px; top:232px; width:404px; height:668px"></div>
+    <div class="month-head" style="{m.get('head', 'left:300px; top:96px')}"><h1>{m['name']}</h1></div>
+    <div class="col" id="colL" style="{m.get('colL', 'left:300px; top:232px; width:404px; height:668px')}"></div>
   </section>
   <section class="page right" id="p2">
-    <div class="col" id="colR" style="left:84px; top:66px; width:436px; height:830px"></div>
+    <div class="col" id="colR" style="{m.get('colR', 'left:84px; top:66px; width:436px; height:830px')}"></div>
   </section>
 </div>
 <div id="pool">{entries}</div>
@@ -217,6 +242,13 @@ def build(m):
 {FIT_JS}
 </body></html>
 """
+
+
+def build_variant(key, overrides, out_name):
+    """Write pages/<out_name>.html: month <key> with extra/overridden fields (used for layout concepts)."""
+    m = {**next(mm for mm in book.MONTHS if mm["key"] == key), **overrides}
+    with open(os.path.join(ROOT, "pages", f"{out_name}.html"), "w") as f:
+        f.write(build(m))
 
 
 if __name__ == "__main__":
