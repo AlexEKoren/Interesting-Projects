@@ -170,6 +170,8 @@ def jan_world():
                               path(f"M{rx + 7 * k},{ry - 18 * k} L{rx + 6 * k},{ry - 25 * k} L{rx + 2 * k},{ry - 20 * k} Z")],
                   d=0.7, wob=0.1))
     b.append(wash("#f4f1ea", [ellipse(rx, ry + 2 * k, 4.5 * k, 6 * k)], d=0.3, wob=0.05))
+    b.append(ink("#2f2f38", [path(f"M{rx + 12 * k},{ry + 1 * k} L{rx + 16 * k},{ry - 3 * k} M{rx + 17 * k},{ry - 5 * k} L{rx + 20 * k},{ry - 7 * k} "
+                                  f"M{rx + 21 * k},{ry - 9 * k} L{rx + 24 * k},{ry - 10 * k}")], d=0.75, w=4, wob=0.05))
     b.append(wash("#3b3b46", [path(f"M{rx - 7 * k},{ry - 16 * k} Q{rx},{ry - 12 * k} {rx + 7 * k},{ry - 16 * k} L{rx + 6 * k},{ry - 11 * k} "
                                    f"Q{rx},{ry - 8 * k} {rx - 6 * k},{ry - 11 * k} Z")], d=0.85, wob=0.05))
     b.append(wash("#f4f1ea", [circle(rx - 3.5 * k, ry - 13.5 * k, 1.6 * k), circle(rx + 3.5 * k, ry - 13.5 * k, 1.6 * k)], d=0.9, wob=0))

@@ -15,7 +15,11 @@ manual = [
     # big things in front: a giant mitten drifting down the left margin, the Rummikub rack propped on the right
     dict(src="../art/png/sb_jan_mitten_string.png", page="L", x=46, y=-6, w=150, rot=4),
     dict(src="jan_rummikub", page="R", x=548, y=250, w=196, rot=7, cap="rummikub night", cx=590, cy=396, cr=-4),
-    dict(src="jan_sneakers", page="L", x=420, y=Y + 340, w=74, rot=-8),
+    dict(src="jan_sneakers", page="L", x=640, y=Y + 360, w=70, rot=-8),
+    dict(src="motif_jan_1", page="R", x=150, y=600, w=46, rot=18),
+    dict(src="motif_jan_1", page="R", x=330, y=574, w=26, rot=-6),
+    dict(src="motif_jan_3", page="R", x=430, y=640, w=24, rot=14),
+    dict(src="motif_jan_1", page="R", x=60, y=700, w=20, rot=0),
     # snow and stars tumbling from the top corners, big to tiny
     dict(src="motif_jan_1", page="L", x=200, y=26, w=64, rot=12),
     dict(src="motif_jan_1", page="L", x=150, y=92, w=30, rot=-20),
@@ -29,7 +33,7 @@ manual = [
 BLANK = "../art/png/blank.png"
 for page, cap, x, y, r in (("L", "ocean swim!", 262, Y + 236, -4), ("L", "palm beach", 596, Y + 156, 3),
                            ("R", "wrong J!", 446, Y + 150, -3), ("R", "dinner party", 584, Y + 150, 4),
-                           ("R", "the standoff", 196, Y + 402, -2), ("L", "WPB run", 498, Y + 372, -6)):
+                           ("R", "the standoff", 196, Y + 402, -2), ("L", "WPB run", 556, Y + 402, -6)):
     manual.append(dict(src=BLANK, page=page, x=x, y=y, w=1, cap=cap, cx=x, cy=y, cr=r))
 build_variant("january", dict(
     manual=manual,
