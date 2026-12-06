@@ -94,10 +94,15 @@ def render(svg_path, out_path, width, seed=7, loose=None):
     for layer in layers:
         root.remove(layer)
     # an unpainted <g reserve="1"> marks paper that "keepout" washes must flow around
-    reserve = None
+    # reserves can be named (<g reserve="eyes">); keepout="1" avoids all of them, keepout="a,b" only those
+    reserves = {}
     for layer in [l for l in layers if "reserve" in l.attrib]:
         layers.remove(layer)
         r = raster_layer(root, layer, width, height)
+        k = layer.attrib["reserve"]
+        reserves[k] = r if k not in reserves else np.maximum(reserves[k], r)
+    reserve = None
+    for r in reserves.values():
         reserve = r if reserve is None else np.maximum(reserve, r)
     for i, layer in enumerate(layers):
         a = layer.attrib
@@ -109,8 +114,13 @@ def render(svg_path, out_path, width, seed=7, loose=None):
         dens = float(a.get("d", 0.8))
         wob = float(a.get("wob", 1.0))
         is_ink = "ink" in a
-        if reserve is not None and a.get("keepout") == "1":
+        ko = a.get("keepout")
+        if ko == "1" and reserve is not None:
             m = m * (1 - reserve)
+        elif ko:
+            for k in ko.split(","):
+                if k in reserves:
+                    m = m * (1 - reserves[k])
 
         # wobble the edges: large slow drift + small jitter
         amp = (7 + 6 * L) * s * wob
