@@ -96,18 +96,18 @@ def jan_map():
                                for a in (0, math.pi / 3, 2 * math.pi / 3)))
     b.append(ink("#8fa9c8", [path(" ".join(flakes))], d=0.7, w=2, wob=0.1))
     # --- New York: little skyline with an elevated track, right page bottom-left
-    bx0 = 900
+    bx0, base = 852, 708
     blds = []
-    rows = [(0, 56, 110), (60, 46, 160), (110, 60, 100), (174, 40, 190), (218, 58, 128), (280, 44, 150)]
+    rows = [(0, 52, 84), (56, 44, 124), (104, 58, 76), (166, 40, 150), (210, 54, 100), (268, 40, 118)]
     for dx, w, h in rows:
         x = bx0 + dx
-        blds.append(path(f"M{x},{760} L{x},{760 - h} L{x + w},{760 - h} L{x + w},{760} Z"))
+        blds.append(path(f"M{x},{base} L{x},{base - h} L{x + w},{base - h} L{x + w},{base} Z"))
     cols = ["#c98b6e", "#9fb0c8", "#e2c08a", "#b9a3c9", "#d59c8a", "#a9bfa8"]
     for bl, c in zip(blds, cols):
         b.append(wash(c, [bl], d=0.62, edge=1.2, wob=0.3, gran=0.2))
     wins = []
     for dx, w, h in rows:
-        for yy in range(760 - h + 14, 750, 18):
+        for yy in range(base - h + 14, base - 10, 18):
             for xx in range(bx0 + dx + 8, bx0 + dx + w - 8, 14):
                 if rnd.random() < 0.7:
                     wins.append(path(f"M{xx},{yy} L{xx + 6},{yy} L{xx + 6},{yy + 8} L{xx},{yy + 8} Z"))
