@@ -24,6 +24,8 @@ def shadow(cx, cy, rx, ry=14, d=0.36):
 
 
 def bd(color, cx=300, cy=300, r=228, extra=(), keepout=False):
+    if os.environ.get("BARE"):
+        return []
     out = [wash(color, [ellipse(cx, cy, r, r * 0.96)], d=0.34, soft=0.55, extra=KO if keepout else "")]
     for c, x, y, rr in extra:
         out.append(wash(c, [ellipse(x, y, rr, rr * 0.85)], d=0.25, soft=0.6, extra=KO if keepout else ""))

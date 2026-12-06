@@ -265,17 +265,34 @@ def cali_photo(scene="kiss", debug=False):
     mask = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((41, 41), np.uint8)) > 0
     # a portrait: the chest melts away below the collar instead of ending in a hard edge
     mask &= yy < 690
+    if scene == "swim":   # paddling: just her head above a wavy waterline
+        mask &= yy < 468 + 9 * np.sin(xx / 34.0)
     F = Frame(mask, top=50)
-    fade = ramp(yy, 680, 520).astype(np.float32)
+    fade = ramp(yy, 680, 520).astype(np.float32) if scene != "swim" else np.ones_like(yy, np.float32)
     soft_mask = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), F.size * 0.004) * fade
     Lb = tone(img, mask, F, blur=0.03)
     if debug:
         return mask, Lb, F
     T = F.g
+    if scene == "swim":
+        F.H += 150
     H = F.H
     b = [f'<g reserve="dog">{density(F, soft_mask)}</g>']
     cx, cy = T(676, 420)
-    if scene == "beach":
+    if scene == "swim":
+        wl = T(0, 468)[1]
+        bx, by = 112, wl + 64
+        rip = " ".join(f"M{x0},{wl + dy} q{w / 2},-9 {w},0" for x0, dy, w in
+                       ((190, 34, 90), (400, 30, 80), (310, 70, 70), (440, 100, 70), (210, 120, 60), (60, 112, 50),
+                        (bx - 60, by + 14, 36), (bx + 22, by + 14, 36)))
+        b.append(f'<g reserve="ball"><circle cx="{bx}" cy="{by}" r="34"/></g>')
+        b.append('<g reserve="rip">' + stroke(rip, 4) + '</g>')
+        b.append(wash(SKY, [ellipse(300, wl - 60, 280, 170)], d=0.3, soft=0.6, extra='keepout="dog"'))
+        water = (f"M14,{wl - 4} Q80,{wl - 18} 150,{wl - 4} T290,{wl - 4} T430,{wl - 4} T586,{wl - 4} "
+                 f"Q596,{wl + 90} 560,{H - 40} Q300,{H + 6} 40,{H - 40} Q4,{wl + 90} 14,{wl - 4} Z")
+        b.append(wash("#7db4d2", [path(water)], d=0.55, soft=0.1, wob=0.8, gran=0.25, extra='keepout="dog,ball,rip"'))
+        b.append(wash("#4f8fb4", [ellipse(300, wl + 110, 230, 60)], d=0.3, soft=0.6, wob=0.6, extra='keepout="ball,rip"'))
+    elif scene == "beach":
         b.append(wash(SKY, [ellipse(cx, cy, 275, H * 0.46)], d=0.4, soft=0.5, extra='keepout="dog"'))
         hz = T(0, 520)[1]
         b.append(wash("#7fb3cf", [path(f"M30,{hz - 30} Q300,{hz - 60} 570,{hz - 30} L570,{hz + 60} Q300,{hz + 40} 30,{hz + 60} Z")],
@@ -327,12 +344,13 @@ def cali_photo(scene="kiss", debug=False):
     b.append(ink("#5a2817", [path(td.smooth_open(e, T)) for e in ear_edges], d=0.4, w=2.4, wob=0.4))
     # collar: the strap shows either side of the beard, tags hang below
     k = F.s / SC
-    b.append(wash("#56406c", [stroke(td.smooth_open([(544, 488), (570, 514), (606, 534)], T), 12 * k),
+    if scene != "swim":
+      b.append(wash("#56406c", [stroke(td.smooth_open([(544, 488), (570, 514), (606, 534)], T), 12 * k),
                               stroke(td.smooth_open([(700, 534), (728, 520), (750, 502)], T), 12 * k)],
                   d=0.85, wob=0.2, extra='dry="0"'))
-    b.append(wash("#c9a24a", [ellipse(*T(608, 568), 7 * k, 17 * k)], d=0.7, wob=0.1))
-    b.append(ink("#8d8a90", [circle(*T(642, 598), 15 * k), path(td.smooth_open([(616, 540), (634, 584)], T))],
-                 d=0.7, w=3, wob=0.1))
+      b.append(wash("#c9a24a", [ellipse(*T(608, 568), 7 * k, 17 * k)], d=0.7, wob=0.1))
+      b.append(ink("#8d8a90", [circle(*T(642, 598), 15 * k), path(td.smooth_open([(616, 540), (634, 584)], T))],
+                   d=0.7, w=3, wob=0.1))
     # eyes, nose, mouth
     eyes_g = [(608, 246, 20), (781, 241, 20)]
     for x, y, r in eyes_g:
@@ -345,7 +363,15 @@ def cali_photo(scene="kiss", debug=False):
     mx, my = T(730, 380)
     b.append(solid(ink(INKC, [path(f"M{mx},{my} L{mx},{my + 14} M{mx - 16},{my + 18} Q{mx - 8},{my + 27} {mx},{my + 14} "
                                    f"Q{mx + 8},{my + 27} {mx + 16},{my + 18}")], d=0.7, w=2.6, wob=0.05)))
-    if scene == "beach":
+    if scene == "swim":
+        wl = T(0, 468)[1]
+        bx, by = 112, wl + 64
+        b.append(wash("#d8e04a", [circle(bx, by, 34)], d=0.85, wob=0.2))
+        b.append(wash("#a9b23a", [path(f"M{bx - 34},{by} Q{bx},{by + 16} {bx + 34},{by}")], d=0.5, soft=0.3))
+        b.append(ink("#f4f4ee", [path(f"M{bx - 26},{by - 18} Q{bx},{by - 38} {bx + 26},{by - 18}")], d=0.6, w=3, wob=0.2))
+        b.append(ink("#3d7ea6", [path(f"M{T(520, 0)[0]:.0f},{wl + 8} q60,-10 120,0 M{T(820, 0)[0] - 40:.0f},{wl + 10} q50,-10 100,0")],
+                     d=0.5, w=2.4, wob=0.3))
+    elif scene == "beach":
         b.append(wash("#d8e04a", [circle(70, H - 70, 30)], d=0.8, wob=0.2))
     else:
         heart = lambda x, y, k: path(f"M{x},{y} c{-8*k},{-14*k} {-28*k},{-6*k} {-20*k},{10*k} l{20*k},{18*k} "
@@ -355,7 +381,7 @@ def cali_photo(scene="kiss", debug=False):
 
 
 PIECES = {"sundae": (sundae_photo, 900), "cali_kiss": (lambda: cali_photo("kiss"), 900),
-          "cali_beach": (lambda: cali_photo("beach"), 900)}
+          "cali_beach": (lambda: cali_photo("beach"), 900), "cali_swim": (lambda: cali_photo("swim"), 900)}
 
 if __name__ == "__main__":
     out = os.environ.get("OUT", os.path.join(HERE, "png"))

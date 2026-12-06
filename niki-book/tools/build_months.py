@@ -17,23 +17,21 @@ spec.loader.exec_module(book)
 
 ICON = {"rose": "../art/png/rose.png", "thorn": "../art/png/thorn.png", "bud": "../art/png/bud.png"}
 
-# margin slots: (left, top, width, rotate) and where its note sits relative to the art
-LEFT_SLOTS = [dict(x=26, y=250, w=250, r=-3, nx=64, ny=476, nr=-4),
-              dict(x=34, y=610, w=240, r=3, nx=96, ny=832, nr=3)]
-RIGHT_SLOTS = [dict(x=544, y=40, w=200, r=4, nx=570, ny=222, nr=-4),
-               dict(x=546, y=326, w=196, r=-3, nx=574, ny=504, nr=3),
-               dict(x=544, y=612, w=200, r=3, nx=574, ny=792, nr=-3)]
+# Art is laid out in the browser after the text is fitted (see LAYOUT_JS): each page has a margin strip and
+# whatever space the text leaves below it. Items come in sizes (hero / mid / small); a month's filler scene
+# takes the space under the text; little motifs are then sprinkled into the gaps that are left.
+SIZES = {"hero": 250, "mid": 180, "small": 118}
 
 FIT_JS = r"""
 <script>
-(async () => {
-  await document.fonts.ready;
+const rng = seed => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const loaded = img => img.complete && img.naturalWidth ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; });
+
+function fitText() {
   const L = document.querySelector('#colL'), R = document.querySelector('#colR');
   const entries = [...document.querySelectorAll('#pool .entry')];
   const maxL = L.clientHeight, maxR = R.clientHeight;
-  const GAP = 22;
-  const natural = col => { col.style.height = 'auto'; col.style.justifyContent = 'flex-start';
-                           const h = col.scrollHeight; return h; };
+  const natural = col => { col.style.height = 'auto'; col.style.justifyContent = 'flex-start'; return col.scrollHeight; };
   let best = null, bestK = 1;
   const place = k => { L.replaceChildren(...entries.slice(0, k)); R.replaceChildren(...entries.slice(k)); };
   const sparse = entries.length <= 5;
@@ -48,12 +46,114 @@ FIT_JS = r"""
   }
   if (best !== null) document.documentElement.style.setProperty('--fs', best + 'px');
   place(bestK);
-  // spread entries out a little, but never into big empty gaps
   for (const [col, max] of [[L, maxL], [R, maxR]]) {
     const n = col.children.length, h = natural(col);
-    col.style.height = Math.min(max, h + (n - 1) * (sparse ? 140 : 90)) + 'px';
+    col.style.height = Math.min(max, h + (n - 1) * (sparse ? 46 : 34)) + 'px';
     col.style.justifyContent = 'space-between';
   }
+  return best;
+}
+
+function box(el) { return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; }
+
+function addArt(page, src, x, y, w, rot, cap, capSide) {
+  const d = document.createElement('div');
+  d.className = 'art';
+  d.style.cssText = `left:${x}px; top:${y}px; width:${w}px; transform:rotate(${rot}deg)`;
+  const im = document.createElement('img'); im.src = src; d.appendChild(im);
+  page.appendChild(d);
+  if (cap) {
+    const n = document.createElement('div');
+    n.className = 'note'; n.innerHTML = cap;
+    page.appendChild(n);
+    n.style.transform = `rotate(${(-rot * 0.8).toFixed(1)}deg)`;
+    n.style.top = (y + d.offsetHeight - 6) + 'px';
+    const nx = capSide < 0 ? x + 4 : capSide > 0 ? x + w - n.offsetWidth - 4 : x + (w - n.offsetWidth) / 2;
+    n.style.left = Math.max(14, Math.min(754 - n.offsetWidth, nx)) + 'px';
+    return { x, y, w, h: d.offsetHeight + n.offsetHeight + 2, x2: Math.min(x, n.offsetLeft), w2: Math.max(x + w, n.offsetLeft + n.offsetWidth) };
+  }
+  return { x, y, w, h: d.offsetHeight };
+}
+
+async function layout() {
+  const spec = JSON.parse(document.querySelector('#artspec').textContent);
+  const imgs = {};
+  await Promise.all(spec.all.map(src => { const im = new Image(); im.src = src; imgs[src] = im; return loaded(im); }));
+  const aspect = src => imgs[src].naturalWidth / imgs[src].naturalHeight || 1;
+  const BOTTOM = 932;
+  for (const pid of ['L', 'R']) {
+    const page = document.querySelector(pid === 'L' ? '#p1' : '#p2');
+    const col = box(document.querySelector(pid === 'L' ? '#colL' : '#colR'));
+    const rand = rng(spec.seed + (pid === 'L' ? 7 : 91));
+    const busy = [{ x: col.x - 8, y: col.y - 10, w: col.w + 16, h: col.h + 16 }];
+    if (pid === 'L') { const t = box(document.querySelector('.month-head h1')); const mh = document.querySelector('.month-head');
+                       busy.push({ x: mh.offsetLeft - 6, y: mh.offsetTop - 6, w: t.w + 12, h: t.h + 12 }); }
+    const items = spec.items.filter(it => it.page === pid).map(it => ({ ...it, a: aspect(it.src) }));
+    // 1. the space under the text: the filler scene, or the biggest item
+    const under = { x: pid === 'L' ? 300 : 70, w: pid === 'L' ? 440 : 452, y: col.y + col.h + 22 };
+    under.h = BOTTOM - under.y;
+    let underItem = spec.fill[pid] ? { src: spec.fill[pid], a: aspect(spec.fill[pid]), size: 'fill' } : null;
+    if (!underItem && under.h >= 170 && items.length > 1) {
+      const i = items.findIndex(it => it.size === 'hero') >= 0 ? items.findIndex(it => it.size === 'hero') : 0;
+      underItem = items.splice(i, 1)[0];
+    }
+    if (underItem && under.h >= 110) {
+      const capH = underItem.cap ? 26 : 0;
+      let w = Math.min(under.w, (under.h - 12 - capH) * underItem.a, underItem.size === 'fill' ? 440 : 300);
+      const h = w / underItem.a;
+      const x = under.x + (under.w - w) / 2 + (rand() - 0.5) * (under.w - w) * 0.6;
+      const y = under.y + Math.max(0, (under.h - h - capH) * 0.45);
+      const r = addArt(page, underItem.src, x, y, w, ((rand() - 0.5) * 4).toFixed(1), underItem.cap, 0);
+      busy.push({ x: r.x2 ?? r.x, y: r.y, w: (r.w2 ?? r.x + r.w) - (r.x2 ?? r.x), h: r.h });
+    }
+    // 2. the margin strip (plus the empty top-left corner of the left page)
+    const strip = pid === 'L' ? { x: 22, y: 30, w: 262, h: BOTTOM - 30 } : { x: 534, y: 26, w: 218, h: BOTTOM - 26 };
+    const base = s => Math.min(strip.w - 8, s === 'hero' ? (pid === 'L' ? 252 : 214) : s === 'mid' ? 182 : 120);
+    let ws = items.map(it => base(it.size));
+    const hOf = (it, w) => w / it.a + (it.cap ? 26 : 0);
+    let total = items.reduce((t, it, i) => t + hOf(it, ws[i]), 0);
+    const room = strip.h - 20 * (items.length + 1);
+    const k = Math.max(0.5, Math.min(1.12, room / total));
+    const maxH = { hero: 300, mid: 230, small: 140 };
+    ws = ws.map((w, i) => Math.min(strip.w - 6, w * k, (maxH[items[i].size] || 230) * items[i].a));
+    total = items.reduce((t, it, i) => t + hOf(it, ws[i]), 0);
+    const gap = (strip.h - total) / (items.length + 1);
+    let y = strip.y + gap * (0.7 + rand() * 0.4);
+    items.forEach((it, i) => {
+      const w = ws[i];
+      const side = i % 2 ? 1 : -1;
+      const slack = strip.w - w;
+      const x = strip.x + slack / 2 + side * slack * (0.25 + rand() * 0.25);
+      const rot = ((rand() - 0.5) * 7).toFixed(1);
+      const r = addArt(page, it.src, x, y + (rand() - 0.5) * gap * 0.4, w, rot, it.cap, -side);
+      busy.push({ x: (r.x2 ?? r.x) - 4, y: r.y - 4, w: (r.w2 ?? r.x + r.w) - (r.x2 ?? r.x) + 8, h: r.h + 8 });
+      y += hOf(it, w) + gap;
+    });
+    // 3. motifs sprinkled into the gaps, nestled near (not on) things
+    const free = (b) => b.x > 14 && b.y > 14 && b.x + b.w < 754 && b.y + b.h < 946 &&
+                        busy.every(o => b.x + b.w < o.x || o.x + o.w < b.x || b.y + b.h < o.y || o.y + o.h < b.y);
+    const near = (b) => Math.min(...busy.map(o => Math.max(o.x - (b.x + b.w), b.x - (o.x + o.w), o.y - (b.y + b.h), b.y - (o.y + o.h), 0)));
+    let placed = 0, tries = 0;
+    const want = spec.motifs.length ? spec.nmotifs[pid] : 0;
+    while (placed < want && tries++ < 3000) {
+      const s = 36 + rand() * 34;
+      const b = { x: 16 + rand() * (736 - s), y: 16 + rand() * (928 - s), w: s, h: s };
+      if (!free(b)) continue;
+      const d = near(b);
+      if (d > 46 + tries / 60) continue;
+      const src = spec.motifs[(placed + (pid === 'R' ? 1 : 0)) % spec.motifs.length];
+      const a = aspect(src);
+      addArt(page, src, b.x, b.y, a >= 1 ? s : s * a, ((rand() - 0.5) * 50).toFixed(0), null, 0).y;
+      busy.push({ x: b.x - 10, y: b.y - 10, w: s + 20, h: s + 20 });
+      placed++;
+    }
+  }
+}
+
+(async () => {
+  await document.fonts.ready;
+  const best = fitText();
+  await layout();
   document.body.dataset.fit = best ?? 'overflow';
 })();
 </script>
@@ -74,18 +174,23 @@ def entry_html(e, name):
     return f'<div class="entry">{date_label(d, name)}{lines}</div>'
 
 
-def art_html(key, note, s):
-    out = (f'<div class="art" style="left:{s["x"]}px; top:{s["y"]}px; width:{s["w"]}px; '
-           f'transform:rotate({s["r"]}deg)"><img src="../art/png/sb_{key}.png"></div>')
-    if note:
-        out += (f'<div class="note" style="left:{s["nx"]}px; top:{s["ny"]}px; '
-                f'transform:rotate({s["nr"]}deg)">{note}</div>')
-    return out
+def art_spec(m):
+    """Which pictures go on the spread, and how. Each item: (key, page, size, caption, variant)."""
+    items = m.get("art")
+    if items is None:  # old two-list format
+        items = [(k, "L", "mid", n, "vignette") for k, n in m["left"]] + [(k, "R", "mid", n, "vignette") for k, n in m["right"]]
+    src = lambda k, v: f"../art/png/bare/sb_{k}.png" if v == "bare" else f"../art/png/sb_{k}.png"
+    out = [dict(src=src(k, v), page=p, size=sz, cap=c or None) for k, p, sz, c, v in items]
+    fill = {p: f"../art/png/sb_{k}.png" for p, k in m.get("fill", {}).items()}
+    motifs = [f"../art/png/bare/sb_{k}.png" for k in m.get("motifs", [])]
+    n = len(m["entries"])
+    nm = m.get("nmotifs", {"L": 6 if n <= 7 else 4, "R": 6 if n <= 7 else 4})
+    allsrc = sorted({i["src"] for i in out} | set(fill.values()) | set(motifs))
+    return json.dumps(dict(items=out, fill=fill, motifs=motifs, nmotifs=nm, all=allsrc,
+                           seed=sum(map(ord, m["key"])) * 977))
 
 
 def build(m):
-    left_art = "".join(art_html(k, n, s) for (k, n), s in zip(m["left"], LEFT_SLOTS))
-    right_art = "".join(art_html(k, n, s) for (k, n), s in zip(m["right"], RIGHT_SLOTS))
     entries = "".join(entry_html(e, m["name"]) for e in m["entries"] if any(e[1:]))
     return f"""<!doctype html>
 <html><head><meta charset="utf-8"><title>{m['name']}</title>
@@ -101,15 +206,14 @@ def build(m):
 <div class="spread">
   <section class="page left" id="p1">
     <div class="month-head" style="left:300px; top:96px"><h1>{m['name']}</h1></div>
-    {left_art}
     <div class="col" id="colL" style="left:300px; top:232px; width:404px; height:668px"></div>
   </section>
   <section class="page right" id="p2">
     <div class="col" id="colR" style="left:84px; top:66px; width:436px; height:830px"></div>
-    {right_art}
   </section>
 </div>
 <div id="pool">{entries}</div>
+<script type="application/json" id="artspec">{art_spec(m)}</script>
 {FIT_JS}
 </body></html>
 """

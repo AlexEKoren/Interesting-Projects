@@ -43,6 +43,8 @@ def solid(layer):
 
 
 def backdrop(color, cx, cy, r, extra=()):
+    if os.environ.get("BARE"):
+        return []
     out = [wash(color, [ellipse(cx, cy, r, r * 0.96)], d=0.34, soft=0.55)]
     for c, x, y, rr in extra:
         out.append(wash(c, [ellipse(x, y, rr, rr * 0.85)], d=0.25, soft=0.6))
@@ -294,43 +296,61 @@ def niki_sundae():
 
 
 def nightstand():
-    """The nightstand with a built-in water dispenser, and the waterfall selfie on top."""
-    b = backdrop(BUTTER, 300, 320, 235, [(SKY, 480, 150, 50)])
-    b.append(wash("#9aa3b8", [ellipse(300, 560, 170, 14)], d=0.38, soft=0.4))
-    wood, wood_d = "#c99460", "#9a6a3e"
-    b.append(wash(wood, [path("M176,306 L424,306 L424,540 L176,540 Z")], d=0.7, edge=1.0, wob=0.3, gran=0.25))
-    b.append(wash(wood_d, [path("M156,290 Q156,280 166,280 L434,280 Q444,280 444,290 L444,308 L156,308 Z"),
-                           path("M188,540 L204,540 L200,564 L190,564 Z"), path("M396,540 L412,540 L410,564 L400,564 Z")],
-                  d=0.75, wob=0.25))
-    b.append(wash("#e2b98a", [path("M196,324 L404,324 L404,382 L196,382 Z")], d=0.35, wob=0.25, edge=1.2))
-    b.append(wash("#7a5234", [ellipse(300, 353, 16, 6)], d=0.8, wob=0.1))
-    # open cubby with the tap and a glass of water
-    b.append(wash("#b0814f", [path("M196,400 L404,400 L404,524 L196,524 Z")], d=0.45, wob=0.25))
-    b.append(wash("#c8d0da", [path("M288,400 L312,400 L312,418 Q312,432 304,436 L296,436 Q288,432 288,418 Z")], d=0.75, wob=0.15, edge=1.3))
-    b.append(wash("#8a96a6", [path("M294,436 L306,436 L306,444 L294,444 Z")], d=0.8, wob=0.1))
-    b.append(wash("#9fd0ea", [path("M300,452 q-5,8 0,12 q5,-4 0,-12 Z")], d=0.7, wob=0.05))
-    b.append(wash("#eef4f8", [path("M276,470 L324,470 L320,520 L280,520 Z")], d=0.35, edge=1.6, wob=0.15))
-    b.append(wash("#8cc4e2", [path("M279,488 L321,488 L320,520 L280,520 Z")], d=0.6, wob=0.15))
-    b.append(ink("#8a8f98", [path("M276,470 L280,520 L320,520 L324,470")], d=0.4, w=2, wob=0.2))
-    b.append(ink(wood_d, [path("M186,316 Q260,312 330,318 M186,392 L414,392 M220,540 Q260,530 300,536")], d=0.35, w=2, wob=0.4))
-    # framed waterfall selfie
-    frame = path("M206,126 L318,118 L326,276 L212,282 Z M216,136 L310,130 L316,266 L222,272 Z", 'fill-rule="evenodd"')
-    b.append(wash("#24242a", [frame], d=0.9, wob=0.15, extra='dry="0"'))
-    b.append(wash("#8a7a60", [path("M216,136 L244,134 L248,212 L266,210 L262,133 L310,130 L316,266 L222,272 Z")], d=0.6, wob=0.2))
-    b.append(wash("#dfe6ea", [path("M244,134 L262,133 L266,210 L248,212 Z")], d=0.25, wob=0.1, edge=1.4))
-    b.append(wash(SKIN, [ellipse(248, 228, 17, 19), ellipse(286, 216, 17, 20)], d=0.7, wob=0.15))
-    b.append(wash("#f1ece2", [path("M230,224 Q230,200 248,198 Q266,200 266,224 Q248,216 230,224 Z")], d=0.6, wob=0.15))
-    b.append(wash("#a4643c", [path("M231,226 Q226,248 232,268 L238,268 Q236,248 236,228 Z"),
-                              path("M265,226 Q270,248 264,268 L258,268 Q260,248 260,228 Z")], d=0.7, wob=0.15))
-    b.append(wash(GINGER, [path("M269,214 Q270,192 286,192 Q302,192 304,214 Q288,204 269,214 Z")], d=0.8, wob=0.15))
-    b.append(wash("#5a5c48", [path("M266,240 Q286,232 306,240 L310,266 L264,268 Z")], d=0.7, wob=0.15))
-    b.append(wash("#2a1f1c", [circle(242, 228, 2.2), circle(254, 228, 2.2), circle(280, 216, 2.2), circle(292, 216, 2.2)], d=1.0, wob=0.02, extra='dry="0"'))
-    b.append(solid(ink(INKC, [path("M243,236 Q248,241 253,236 M280,225 Q286,231 292,225")], d=0.7, w=1.6, wob=0.02)))
-    # little lamp
-    b.append(wash("#f2d58c", [path("M352,170 L410,170 L424,228 L338,228 Z")], d=0.6, edge=1.2, wob=0.25))
-    b.append(wash("#b98d5c", [path("M376,228 L386,228 L388,272 L374,272 Z"), ellipse(381, 276, 24, 6)], d=0.7, wob=0.2))
-    b.append(wash("#fbe7a8", [ellipse(381, 214, 70, 46)], d=0.25, soft=0.6))
-    return svg(600, 600, "".join(b))
+    """The nightstand Alex built: a bamboo-slat column, a round tray top, and a water dispenser coming up through it."""
+    import random
+    rnd = random.Random(5)
+    b = backdrop(BUTTER, 300, 360, 255, [(SKY, 486, 150, 46), (PEACH, 110, 560, 40)])
+    b.append(wash("#9aa3b8", [ellipse(300, 628, 160, 16)], d=0.4, soft=0.4))
+    cx, rx, top, bot, ry = 300, 112, 262, 606, 26
+    tx, ty, trx, tryy, th = 300, 236, 158, 54, 18
+    tray = path(f"M{tx - trx},{ty} L{tx - trx},{ty + th} A{trx},{tryy} 0 0,0 {tx + trx},{ty + th} "
+                f"L{tx + trx},{ty} A{trx},{tryy} 0 0,1 {tx - trx},{ty} Z")
+    disp_shape = ("M250,234 Q282,246 314,234 L314,108 Q282,96 250,108 L250,118 L214,118 Q204,120 204,132 "
+                  "Q204,146 216,146 L250,146 Z")
+    b.insert(0, f'<g reserve="tray">{tray}{ellipse(tx, ty, trx, tryy)}</g><g reserve="disp"><path d="{disp_shape}"/></g>')
+    body = path(f"M{cx - rx},{top} L{cx - rx},{bot} A{rx},{ry} 0 0,0 {cx + rx},{bot} L{cx + rx},{top} Z")
+    b.append(wash("#dcc38c", [body], d=0.62, edge=1.1, wob=0.3, gran=0.2, extra='keepout="tray"'))
+    # roundness: shade toward both sides
+    b.append(wash("#b59658", [path(f"M{cx - rx},{top} L{cx - rx},{bot} A{rx},{ry} 0 0,0 {cx - rx + 34},{bot + 18} L{cx - rx + 30},{top} Z"),
+                              path(f"M{cx + rx},{top} L{cx + rx},{bot} A{rx},{ry} 0 0,1 {cx + rx - 50},{bot + 22} L{cx + rx - 46},{top} Z")],
+                  d=0.35, soft=0.5, wob=0.2, extra='keepout="tray"'))
+    # slats, closer together toward the edges, with bamboo nodes
+    slats, nodes = [], []
+    for i in range(1, 22):
+        t = -math.pi / 2 + math.pi * i / 22
+        x = cx + rx * math.sin(t)
+        yb = bot + ry * math.cos(t)
+        slats.append(f"M{x:.1f},{top + 4} L{x:.1f},{yb - 2:.1f}")
+        for _ in range(2):
+            y = rnd.uniform(top + 30, bot - 20)
+            w = 2 + 3 * math.cos(t)
+            nodes.append(f"M{x - w:.1f},{y:.0f} L{x + w:.1f},{y + 1:.0f}")
+    b.append(wash("#a88a52", [stroke(" ".join(slats), 1.6)], d=0.35, wob=0.2, gran=0.1, extra='keepout="tray"'))
+    b.append(wash("#8e6f3e", [stroke(" ".join(nodes), 2.2)], d=0.4, wob=0.2, extra='keepout="tray"'))
+    # tray top: a lipped round tray, wider than the column
+    b.append(wash("#e8c99c", [tray, ellipse(tx, ty, trx, tryy)], d=0.55, edge=1.2, wob=0.25, gran=0.2, extra='keepout="disp"'))
+    b.append(wash("#b98a58", [path(f"M{tx - trx},{ty} L{tx - trx},{ty + th} A{trx},{tryy} 0 0,0 {tx + trx},{ty + th} "
+                                   f"L{tx + trx},{ty} A{trx},{tryy} 0 0,0 {tx - trx},{ty} Z")], d=0.45, wob=0.2, gran=0.2))
+    b.append(wash("#b88a58", [stroke(f"M{tx - trx + 12},{ty + 2} A{trx - 12},{tryy - 9} 0 1,0 {tx + trx - 12},{ty + 2} "
+                                     f"A{trx - 12},{tryy - 9} 0 1,0 {tx - trx + 12},{ty + 2}", 2)], d=0.4, wob=0.2, extra='keepout="disp"'))
+    b.append(wash("#c79c6a", [stroke("M190,232 Q260,224 330,238 M220,254 Q300,248 380,258 M330,212 Q370,210 410,224", 1.5)],
+                  d=0.3, wob=0.3, extra='keepout="disp"'))
+    # a glass of water on the tray
+    b.append(wash("#eef4f8", [path("M368,186 L404,186 L400,236 L372,236 Z")], d=0.35, edge=1.6, wob=0.15))
+    b.append(wash("#8cc4e2", [path("M370,204 L402,204 L400,236 L372,236 Z")], d=0.55, wob=0.15))
+    b.append(ink("#8a8f98", [path("M368,186 L372,236 L400,236 L404,186")], d=0.4, w=1.8, wob=0.2))
+    # the dispenser: hole in the tray, white column, cap with a spout and a rose-gold ring
+    b.append(wash("#5a4636", [ellipse(282, 234, 42, 13)], d=0.8, wob=0.1, extra='keepout="disp"'))
+    b.append(wash("#e4e2de", [path(disp_shape)], d=0.3, edge=1.6, wob=0.12))
+    b.append(wash("#c4c8d0", [path("M300,112 L314,108 L314,234 L300,238 Z"), path("M206,138 L250,138 L250,146 L214,146 Q206,146 206,138 Z")],
+                  d=0.35, soft=0.4, wob=0.1))
+    b.append(wash("#cf8f6a", [path("M248,106 A34,10 0 1,0 316,106 A34,10 0 1,0 248,106 Z M256,106 A26,7 0 1,0 308,106 A26,7 0 1,0 256,106 Z",
+                                   'fill-rule="evenodd"')], d=0.8, wob=0.08))
+    b.append(wash("#f6f4f0", [ellipse(282, 106, 26, 7)], d=0.3, wob=0.05))
+    b.append(wash("#9fd0ea", [path("M214,152 q-5,8 0,12 q5,-4 0,-12 Z")], d=0.7, wob=0.05))
+    b.append(ink("#a9a6a2", [path("M250,232 L250,146 M314,108 L314,234 M250,118 L216,118 Q204,120 204,132 Q204,146 216,146 L250,146")],
+                 d=0.4, w=1.8, wob=0.15))
+    return svg(600, 680, "".join(b))
 
 
 # ======================================================================= the two of us
