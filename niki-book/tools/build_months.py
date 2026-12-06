@@ -224,7 +224,7 @@ def build(m):
 #pool {{ display: none; }}
 .col .entry {{ margin-bottom: calc(var(--fs, 15.5px) * 1.15); }}
 .col .entry:last-child {{ margin-bottom: 0; }}
-.col, .month-head {{ z-index: 2; }} .art.under {{ z-index: 1; }} .art.over {{ z-index: 3; }}
+.page {{ isolation: isolate; }} .art.under {{ z-index: -1; }} .art.over {{ z-index: 3; }}
 {m.get('css', '')}</style>
 </head>
 <body class="preview"{f' data-split="{m["split"]}"' if "split" in m else ""}>
