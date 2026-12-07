@@ -3,6 +3,7 @@ leaves drifting across the left page, keys dangling from the top edge, and the r
 Run from niki-book/:  python3 art/month_october.py [key ...]
 """
 import math
+import re
 import os
 import random
 import sys
@@ -95,7 +96,7 @@ def dollhouse():
     """A cutaway brick walk-up: rooftop lunch under string lights, a pasta kitchen, a half-packed room,
     and the front hall with keys by the door and a pumpkin on the stoop."""
     W, H = 760, 440
-    X0, X1 = 90, 660           # building outer walls
+    X0, X1 = 104, 674           # building outer walls
     T = 110                    # top of the roof slab
     F3, F2, F1 = (124, 222), (232, 330), (340, 440)
     b = []
@@ -103,9 +104,12 @@ def dollhouse():
     b.append(wash("#f4dcc0", [blob(70, 0, 700, 140, seed=4, n=16, jit=0.1)], d=0.25, soft=0.8))
     b.append(wash("#8a6a50", [path("M40,440 L44,330 Q30,300 14,286 L20,282 Q38,296 48,312 Q54,280 74,262 L80,268 "
                                    "Q62,290 58,330 L62,440 Z")], d=0.7, wob=0.2))
-    crown = [blob(-20, 180, 120, 300, seed=11), blob(10, 150, 100, 230, seed=5)]
-    b.append(wash("#e8923a", crown, d=0.6, edge=1.1, wob=0.4, gran=0.3))
-    b.append(wash("#c4442e", [blob(-10, 230, 60, 290, seed=8), blob(50, 170, 100, 220, seed=9)], d=0.45, soft=0.4, wob=0.3))
+    crown = [ellipse(36, 236, 52, 46), ellipse(60, 196, 40, 38), ellipse(20, 190, 34, 32), ellipse(70, 256, 30, 28)]
+    b.append(wash("#eba04a", crown, d=0.55, edge=1.2, wob=0.35, gran=0.25))
+    rng = random.Random(5)
+    dots = [ellipse(rng.uniform(0, 96), rng.uniform(160, 290), 6, 4.5, rot=rng.uniform(0, 180)) for _ in range(26)]
+    b.append(wash("#c4442e", dots[:13], d=0.6, wob=0.2))
+    b.append(wash("#e9b43c", dots[13:], d=0.6, wob=0.2))
     # --- brick shell and floor slabs
     shell = path(f"M{X0},{T} L{X1},{T} L{X1},{H} L{X0},{H} Z "
                  f"M{X0 + 14},{F3[0]} L{X1 - 14},{F3[0]} L{X1 - 14},{F3[1]} L{X0 + 14},{F3[1]} Z "
@@ -144,19 +148,21 @@ def dollhouse():
     for i, (x, y) in enumerate(bulbs):
         b.append(wash(cols[i % len(cols)], [ellipse(x, y, 3.6, 5)], d=0.85, wob=0.05, extra='dry="0"'))
     # table and chairs
-    b.append(wash("#f0ece4", [ellipse(270, T - 40, 46, 9)], d=0.25, wob=0.1))
-    b.append(ink("#4a5560", [path(f"M224,{T - 40} Q270,{T - 26} 316,{T - 40} M270,{T - 34} L270,{T - 8} "
-                                  f"M254,{T - 8} L286,{T - 8} M196,{T - 62} L198,{T - 8} M196,{T - 40} L222,{T - 40} "
-                                  f"M222,{T - 40} L222,{T - 8} M344,{T - 62} L342,{T - 8} M344,{T - 40} L318,{T - 40} "
-                                  f"M318,{T - 40} L318,{T - 8}")], d=0.75, w=2.6, wob=0.1))
-    b.append(wash("#e3b06a", [path(f"M236,{T - 46} Q238,{T - 58} 254,{T - 58} Q270,{T - 58} 272,{T - 46} Z")], d=0.75, wob=0.1))
-    b.append(wash("#7fb06a", [path(f"M236,{T - 47} L272,{T - 47} L270,{T - 44} L238,{T - 44} Z")], d=0.75, wob=0.1))
-    b.append(wash("#f2c14a", [path(f"M290,{T - 44} l4,-14 l8,0 l4,14 Z")], d=0.6, wob=0.1))
-    b.append(wash("#e8708a", [path(f"M312,{T - 44} l-2,-10 l10,0 l-2,10 Z")], d=0.7, wob=0.1))
+    b.append(wash("#6cc0b0", [path(f"M226,{T - 44} L314,{T - 44} L310,{T - 37} L230,{T - 37} Z")], d=0.75, wob=0.08))
+    b.append(ink("#3f7a70", [path(f"M270,{T - 37} L270,{T - 10} M256,{T - 9} Q270,{T - 14} 284,{T - 9}")], d=0.8, w=2.8, wob=0.05))
+    chairs = (f"M196,{T - 30} L222,{T - 30} M200,{T - 30} L196,{T - 9} M218,{T - 30} L222,{T - 9} "
+              f"M200,{T - 30} Q190,{T - 50} 196,{T - 64} Q204,{T - 70} 206,{T - 58} L202,{T - 30} "
+              f"M318,{T - 30} L344,{T - 30} M340,{T - 30} L344,{T - 9} M322,{T - 30} L318,{T - 9} "
+              f"M340,{T - 30} Q350,{T - 50} 344,{T - 64} Q336,{T - 70} 334,{T - 58} L338,{T - 30}")
+    b.append(ink("#d9622b", [path(chairs)], d=0.8, w=2.6, wob=0.08))
+    b.append(wash("#e3b06a", [path(f"M236,{T - 50} Q238,{T - 62} 254,{T - 62} Q270,{T - 62} 272,{T - 50} Z")], d=0.75, wob=0.1))
+    b.append(wash("#7fb06a", [path(f"M236,{T - 51} L272,{T - 51} L270,{T - 45} L238,{T - 45} Z")], d=0.75, wob=0.1))
+    b.append(wash("#f2c14a", [path(f"M290,{T - 45} l3,-13 l8,0 l3,13 Z")], d=0.6, wob=0.1))
+    b.append(wash("#e8708a", [path(f"M296,{T - 64} l2,6 l6,0 l2,-6 Z")], d=0.7, wob=0.1))
     # potted plants on the parapet
     for px, c in ((150, "#7fb06a"), (380, "#6a9a5a")):
         b.append(wash("#c8784e", [path(f"M{px - 12},{T - 24} L{px + 12},{T - 24} L{px + 9},{T - 8} L{px - 9},{T - 8} Z")], d=0.75))
-        b.append(wash(c, [blob(px - 18, T - 52, px + 18, T - 22, seed=px)], d=0.65, edge=1.1, wob=0.35))
+        b.append(wash(c, [ellipse(px, T - 38, 16, 15), ellipse(px - 10, T - 30, 9, 8), ellipse(px + 11, T - 31, 9, 8)], d=0.6, edge=1.1, wob=0.3))
     # water tower
     wx = 560
     b.append(ink(BROWN, [path(f"M{wx - 30},{T - 8} L{wx - 24},{T - 52} M{wx + 30},{T - 8} L{wx + 24},{T - 52} "
@@ -210,7 +216,7 @@ def dollhouse():
     y0, y1 = F2
     fl = y1 - 8
     box = "#d4a66a"
-    bx = [(120, fl - 40, 186, fl), (128, fl - 74, 180, fl - 40), (196, fl - 34, 250, fl), (270, fl - 46, 340, fl),
+    bx = [(120, fl - 40, 186, fl), (128, fl - 66, 180, fl - 40), (196, fl - 34, 250, fl), (270, fl - 46, 340, fl),
           (520, fl - 38, 580, fl), (528, fl - 70, 574, fl - 38)]
     b.append(wash(box, [rrect(*r, 2) for r in bx], d=0.7, edge=0.9, wob=0.1, gran=0.2))
     b.append(wash("#efe2c4", [path(f"M{(r[0] + r[2]) / 2 - 6},{r[1]} L{(r[0] + r[2]) / 2 + 6},{r[1]} "
@@ -220,8 +226,8 @@ def dollhouse():
     # things poking out of the open box: a lamp shade, a rolled poster, a plant
     b.append(wash("#e8708a", [path(f"M286,{fl - 46} L280,{fl - 70} L300,{fl - 70} L306,{fl - 46} Z")], d=0.55, wob=0.1))
     b.append(wash("#7ab4e8", [path(f"M318,{fl - 46} L326,{fl - 86} L332,{fl - 85} L324,{fl - 46} Z")], d=0.6, wob=0.1))
-    b.append(wash("#7fb06a", [blob(130, fl - 104, 176, fl - 74, seed=13)], d=0.65, wob=0.35))
-    b.append(wash("#c8784e", [path(f"M140,{fl - 84} L166,{fl - 84} L163,{fl - 74} L143,{fl - 74} Z")], d=0.75))
+    b.append(wash("#7fb06a", [ellipse(153, fl - 82, 14, 11)], d=0.65, wob=0.35))
+    b.append(wash("#c8784e", [path(f"M144,{fl - 76} L162,{fl - 76} L160,{fl - 66} L146,{fl - 66} Z")], d=0.75))
     # rolled rug, frames leaning on the wall, tape
     b.append(wash("#c4572a", [path(f"M372,{fl - 18} L470,{fl - 18} L470,{fl} L372,{fl} Z")], d=0.6, wob=0.1))
     b.append(wash("#e8923a", [ellipse(470, fl - 9, 7, 9)], d=0.7))
@@ -254,8 +260,12 @@ def dollhouse():
                                 f"M{kx + 1.6},{y0 + 68} l4,0 l0,3 l-4,0 Z")], d=0.85))
     b.append(wash("#e8708a", [path(f"M206,{y0 + 54} c-2,-4 -8,-1 -5,3 l5,5 l5,-5 c3,-4 -3,-7 -5,-3 Z")], d=0.8))
     # coat on a peg, umbrella, mail on the floor
-    b.append(wash("#9a6ab8", [path(f"M250,{y0 + 30} Q240,{y0 + 34} 238,{y0 + 70} L264,{y0 + 70} Q262,{y0 + 34} 250,{y0 + 30} Z")],
+    b.append(wash("#d4a66a", [rrect(296, fl - 30, 340, fl - 4, 2), rrect(300, fl - 54, 336, fl - 30, 2)], d=0.7, edge=0.9, wob=0.1))
+    b.append(ink("#4a5560", [path(f"M290,{fl - 70} L294,{fl - 2} L344,{fl - 2} M286,{fl - 70} l8,0")], d=0.8, w=2.6, wob=0.05))
+    b.append(ink("#4a5560", [path(f"M300,{fl - 2} m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0")], d=0.8, w=2.4))
+    b.append(wash("#9a6ab8", [path(f"M250,{y0 + 30} Q238,{y0 + 40} 242,{y0 + 76} L258,{y0 + 76} Q262,{y0 + 40} 250,{y0 + 30} Z")],
                   d=0.6, wob=0.15))
+    b.append(wash("#c4572a", [path(f"M200,{fl - 1} Q240,{fl - 5} 280,{fl - 1} L280,{fl + 3} L200,{fl + 3} Z")], d=0.5))
     b.append(wash("#f2f0ea", [path(f"M262,{fl} l14,-4 l10,4 Z"), path(f"M280,{fl} l12,-5 l12,5 Z")], d=0.4))
     # the stairs
     steps = []
@@ -281,7 +291,9 @@ def dollhouse():
     # a leaf on the roof and one on the stoop
     b.append(wash("#d9622b", [maple(470, T - 14, 12, rot=30)], d=0.7))
     b.append(wash("#e9b43c", [maple(694, H - 10, 14, rot=-40)], d=0.7))
-    return svg(W, H, "".join(b))
+    body = "".join(b)
+    body = re.sub(r'<g (?![^>]*dry=)([^>]*\bwc=)', r'<g dry="0" \1', body)
+    return svg(W + 20, H + 50, body).replace(f'viewBox="0 0 {W + 20} {H + 50}"', f'viewBox="0 -50 {W + 20} {H + 50}"')
 
 
 def run_trail():

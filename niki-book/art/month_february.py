@@ -46,10 +46,14 @@ def feb_sky():
     veil = path("M-20,300 Q120,204 260,252 Q400,300 520,206 Q640,120 800,160 L800,250 Q650,220 540,300 Q410,380 260,330 "
                 "Q120,290 -20,380 Z")
     rays = []
-    for x in range(4, 790, 22):
+    rr = random.Random(11)
+    x = 4
+    while x < 790:
         t = (x + 20) / 820
         ytop = 226 - 70 * math.sin(t * math.pi * 1.7)
-        rays.append(f"M{x},{ytop + 20} L{x + 8},{ytop + 74 + 18 * math.sin(x / 31.0)}")
+        ln = rr.uniform(30, 90)
+        rays.append(f"M{x:.0f},{ytop + rr.uniform(14, 34):.0f} L{x + 6:.0f},{ytop + 34 + ln:.0f}")
+        x += rr.uniform(9, 30)
     stars = [circle(round(rnd.uniform(10, 760)), round(rnd.uniform(8, 330)), round(rnd.uniform(1.4, 3.2), 1)) for _ in range(90)]
     stars = [s for s in stars]
     sparkle = []
@@ -68,6 +72,7 @@ def feb_sky():
     b.append(f'<g reserve="stars">{"".join(stars)}{"".join(sparkle)}</g>')
     b.append(f'<g reserve="ground">{mtn}{arch_out}{tub}{tubside}</g>')
     b.append(f'<g reserve="cave">{arch_in}</g>')
+    b.append(f'<g reserve="heads">{circle(620, 462, 13)}{circle(660, 462, 13)}</g>')
     b.append(f'<g reserve="snow">{snowfield}</g>')
     # night sky: deep at the top, a little lighter toward the horizon; the edge drifts away at the bottom
     sky = path("M-20,-20 L800,-20 L800,440 L-20,440 Z")
@@ -81,10 +86,10 @@ def feb_sky():
     b.append(wash("#c79bf0", [path("M190,152 Q300,78 420,114 Q540,152 640,56 Q700,10 800,24 L800,40 Q720,34 660,82 "
                                    "Q550,176 420,140 Q300,104 200,170 Z")], d=0.5, soft=0.45, wob=0.5))
     b.append(wash("#7fe8b4", [veil], d=0.45, soft=0.7, wob=0.6, extra='dry="0"'))
-    b.append(ink("#2f6f7a", [path(" ".join(rays))], d=0.16, w=6, wob=0.6))
+    b.append(wash("#3fae8a", [stroke(" ".join(rays), 9)], d=0.24, soft=0.7, wob=0.5, extra='dry="0"'))
     # glowing seams so the ribbons melt into the sky instead of sitting in white cut-outs
-    b.append(ink("#4fb8a0", [r1, veil], d=0.45, w=18, wob=0.6))
-    b.append(ink("#8a6fc8", [r2], d=0.45, w=16, wob=0.6))
+    b.append(ink("#4fb8a0", [r1, veil], d=0.22, w=22, wob=0.6))
+    b.append(ink("#8a6fc8", [r2], d=0.25, w=18, wob=0.6))
     b.append(ink("#b878a8", [r3], d=0.4, w=12, wob=0.6))
     b.append(wash("#f19ac0", [r3], d=0.35, soft=0.4, wob=0.5))
     b.append(wash("#fff1a8", stars[:30] + sparkle, d=0.5, wob=0.05))
@@ -115,13 +120,14 @@ def feb_sky():
     # the hot tub: wooden tub, steam, two heads together
     b.append(wash("#a5714c", [tubside], d=0.75, wob=0.15, gran=0.25))
     b.append(ink("#7a4f32", [path("M600,486 L604,522 M624,490 L626,528 M656,490 L656,528 M680,486 L678,524")], d=0.45, w=2, wob=0.2))
-    b.append(wash("#7fc8d8", [tub], d=0.7, wob=0.15))
-    b.append(wash("#5a3a2a", [ellipse(640, 478, 64, 20, extra='fill="none" stroke="#000" stroke-width="5"')], d=0.7, wob=0.1))
-    for hx, hair in ((620, PONY), (658, "#c98a55")):
-        b.append(wash(SKIN, [circle(hx, 466, 11)], d=0.75, wob=0.05))
-        b.append(wash(hair, [path(f"M{hx - 12},{466} Q{hx - 12},{450} {hx},{450} Q{hx + 12},{450} {hx + 12},{466} Q{hx},{458} {hx - 12},{466} Z")],
-                      d=0.85, wob=0.05))
-        b.append(wash("#2a1f1c", [circle(hx - 4, 467, 1.6), circle(hx + 4, 467, 1.6)], d=1.0, wob=0, extra='dry="0"'))
+    b.append(wash("#7fc8d8", [tub], d=0.7, wob=0.15, extra='keepout="heads"'))
+    b.append(wash("#5a3a2a", [ellipse(640, 478, 64, 20, extra='fill="none" stroke="#000" stroke-width="5"')], d=0.7, wob=0.1, extra='keepout="heads"'))
+    for hx, hair in ((620, PONY), (660, "#6b4630")):
+        b.append(wash(SKIN, [circle(hx, 462, 12)], d=0.8, wob=0.05))
+        b.append(wash(hair, [path(f"M{hx - 13},{464} Q{hx - 14},{446} {hx},{445} Q{hx + 14},{446} {hx + 13},{464} Q{hx + 4},{452} {hx - 13},{464} Z")],
+                      d=0.9, wob=0.05))
+        b.append(wash("#2a1f1c", [circle(hx - 4, 465, 1.8), circle(hx + 4, 465, 1.8)], d=1.0, wob=0, extra='dry="0"'))
+        b.append(wash(BLUSH, [circle(hx - 7, 469, 2.6), circle(hx + 7, 469, 2.6)], d=0.5, wob=0, extra='dry="0"'))
     b.append(wash("#e05a6a", [heart(640, 436, 0.42)], d=0.8, wob=0.1))
     steam = " ".join(f"M{x},{430} q-10,-14 0,-28 q10,-14 0,-28" for x in (600, 676, 700))
     b.append(ink("#eef3fa", [path(steam)], d=0.7, w=3.2, wob=0.4))
