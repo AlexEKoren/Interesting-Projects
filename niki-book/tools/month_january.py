@@ -35,15 +35,15 @@ manual = [
     dict(src="motif_jan_3", page="R", x=520, y=40, w=30, rot=-12),
 ]
 BLANK = "../art/png/blank.png"
-for page, cap, x, y, r in (("L", "ocean swim!", 262, Y + 236, -4), ("L", "mexico", 470, Y + 176, -3),
+for page, cap, x, y, r in (("L", "ocean swim!", 262, Y + 236, -4), ("L", "mexico", 470, Y + 168, -3),
                            ("R", "wrong J! &darr;", 210, Y + 96, -3), ("R", "dinner party &darr;", 400, Y + 92, 4),
-                           ("L", "the standoff", 560, Y + 424, -2), ("R", "west palm beach", 600, Y + 176, 3),
-                           ("R", "WPB run", 560, Y + 424, -6)):
+                           ("L", "the standoff", 628, Y + 296, -4), ("R", "west palm beach", 540, Y + 142, 3),
+                           ("R", "WPB run", 520, Y + 344, -6)):
     manual.append(dict(src=BLANK, page=page, x=x, y=y, w=1, cap=cap, cx=x, cy=y, cr=r))
 build_variant("january", dict(
     manual=manual,
     colL="left:300px; top:226px; width:420px; height:300px",
     colR="left:84px; top:96px; width:440px; height:490px",
-    css=".note.world { font-size: 17px; }",
+    css=".note.world { font-size: 17px; } .note { font-size: 18px; }",
 ), "january")
 print("wrote pages/january.html")
