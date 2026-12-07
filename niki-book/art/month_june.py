@@ -28,7 +28,7 @@ def lights(pins, sags, off=0, W=768, H=150, seed=1, step=34):
     """Globe string lights: a wire draped between pins (page coords), round warm bulbs hanging off it, and a few
     white wedding blossoms and leaves bound at each pin."""
     rng = random.Random(seed)
-    d, bulbs = f"M{pins[0][0]},{pins[0][1]}", []
+    bulbs = []
     pins = [(x - off, y) for x, y in pins]
     d = f"M{pins[0][0]},{pins[0][1]}"
     for ((x0, y0), (x1, y1)), sag in zip(zip(pins, pins[1:]), sags):
@@ -118,8 +118,8 @@ def ball(x, y, r):
 
 
 # ball path in spread coords (R page = x + 768): off the racket, a bounce by the gutter, a hop onto the tennis line
-BOUNCE = [((690, 150), (742, 96), (752, 214)),         # (start, control, landing)
-          ((752, 214), (782, 150), (800, 262))]
+BOUNCE = [((664, 128), (712, 20), (728, 222)),         # (start, control, landing)
+          ((728, 222), (774, 90), (820, 266))]
 
 
 def _bounce_page(off):
@@ -128,11 +128,11 @@ def _bounce_page(off):
     b = [f'<g ink="#9fae2e" d="0.85" wob="0.2" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" '
          f'stroke-dasharray="0.1 11"><path d="{d}"/></g>']
     # little bounce ticks
-    for x, y in [(752, 214)]:
+    for x, y in [(728, 222)]:
         b.append(ink("#b0b860", [path(f"M{x - 14 - off},{y + 10} l-6,4 M{x - off},{y + 12} l0,7 M{x + 14 - off},{y + 10} l6,4")],
                      d=0.7, w=2.5, wob=0.1))
     if off:
-        b += ball(800 - off, 280, 17)
+        b += ball(820 - off, 282, 17)
     return svg(W, H, "".join(b))
 
 
@@ -184,7 +184,8 @@ def jm_flutes():
         fizz = path(f"M{cx - 31},196 L{cx + 31},196 Q{cx + 30},272 {cx + 5},310 L{cx - 5},310 Q{cx - 30},272 {cx - 31},196 Z")
         b.append(wash("#eef3f6", [G([bowl], tf)], d=0.55, edge=1.8, wob=0.15, extra='dry="0"'))
         b.append(wash("#f3d67a", [G([fizz], tf)], d=0.78, edge=1.2, wob=0.15, extra='dry="0"'))
-        b.append(ink("#a9b8c4", [G([path(f"M{cx},316 L{cx},440 M{cx - 40},446 Q{cx},430 {cx + 40},446")], tf)], d=0.75, w=5, wob=0.1))
+        b.append(ink("#8fa2b2", [G([path(f"M{cx},316 L{cx},440 M{cx - 40},446 Q{cx},430 {cx + 40},446")], tf)], d=0.85, w=6, wob=0.1))
+        b.append(ink("#9fb2c0", [G([bowl], tf)], d=0.8, w=3.2, wob=0.12))
         b.append(wash("#fffaf0", [G([circle(cx + dx, y, r) for dx, y, r in ((-10, 280, 3.5), (8, 250, 3), (-4, 226, 2.6), (12, 212, 2.2))], tf)],
                       d=0.95, wob=0.02, extra='dry="0"'))
     b.append(wash("#f2c14e", [sparkle(300, 110, 26), sparkle(220, 80, 11), sparkle(390, 70, 13)], d=0.85, wob=0.08, extra='dry="0"'))

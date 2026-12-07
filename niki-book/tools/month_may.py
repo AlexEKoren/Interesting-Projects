@@ -14,7 +14,7 @@ P = lambda k: f"../art/png/sb_{k}.png"
 LEFT = [
     M("mm_guitar", "L", -170, 150, 440, 8, "under"),                  # bleeding in from the left edge
     M("mm_notes", "L", 168, 0, 112, 6, "under"),                     # notes floating up out of it
-    M("motif_aug_3", "L", 590, 26, 118, 8),                           # the sun over the roof
+    M("motif_aug_3", "L", 594, 30, 110, 8),                           # the sun over the roof
     M("mm_jar", "L", 20, 520, 170, 62, "under"),                      # the compliment jar, tipped over
     M("mm_spill", "L", 96, 640, 196, -8, "under"),                   # ... spilling paper hearts
     M(P("mm_ladytrail"), "L", 0, 0, 768, 0, "under"),
