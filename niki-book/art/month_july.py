@@ -470,17 +470,17 @@ def jy_napa():
     b.append(wash("#b6a6cf", [far], d=0.6, edge=0.8, wob=0.3, gran=0.15))
     mid = path("M14,226 Q22,186 80,166 Q120,158 170,176 Q250,192 310,170 L310,262 L34,264 Q8,250 14,226 Z")
     b.append(wash("#a9c97a", [mid], d=0.7, edge=0.8, wob=0.3, gran=0.2))
-    rows = []
+    rows, leaves = [], []
     for k in range(7):
         y0 = 192 + k * 10
         pts = [(-10, y0 + 6 - k), (80, y0 - 22 + k * 3), (170, y0 - 6 + k), (250, y0 + 6), (310, y0 - 10 + k)]
-        pl = qcurve(pts, steps=20)
-        for i in range(0, len(pl), 3):
+        pl = [(x, y) for x, y in qcurve(pts, steps=20) if x > 44 - k * 3]
+        rows.append(path("M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pl)))
+        for i in range(k % 3, len(pl), 4):
             x, y = pl[i]
-            if x > 40 + (6 - k) * 4 - k * 3 and i % 2 == 0:
-                hgt = 3 + k * 0.7
-                rows.append(f"M{x:.1f},{y + hgt / 2:.1f} l{rnd.uniform(-0.6, 0.6):.1f},{-hgt:.1f}")
-    b.append(ink("#5f8f3e", [path(" ".join(rows))], d=0.7, w=2.6, wob=0.15))
+            leaves.append(circle(x + rnd.uniform(-1, 1), y - 1.5, 1.6 + k * 0.3))
+    b.append(ink("#6f9a48", rows, d=0.55, w=1.6 + 0.2, wob=0.25))
+    b.append(wash("#4f7f34", leaves, d=0.7, wob=0.1, extra='dry="0"'))
     for x, y, h in ((70, 168, 46), (84, 172, 34), (262, 166, 50)):
         b.append(wash("#3f6b3a", [path(f"M{x},{y - h} Q{x + 8},{y - h * 0.5} {x + 7},{y} L{x - 7},{y} Q{x - 8},{y - h * 0.5} {x},{y - h} Z")],
                       d=0.85, wob=0.1))

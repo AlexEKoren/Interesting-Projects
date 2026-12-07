@@ -201,13 +201,13 @@ def jm_boat():
     hull = path("M300,84 L470,84 Q462,112 430,118 L326,118 Q306,110 300,84 Z")
     cabin = path("M346,84 L352,56 L414,56 L428,84 Z")
     b.append(f'<g reserve="boat">{hull}{cabin}{circle(372, 48, 9)}{circle(398, 48, 9)}{circle(352, 66, 8)}</g>')
-    wake = " ".join(f"M{300 - 40 * i},{106 + 4 * i} q-14,-6 -28,0" for i in range(1, 8))
+    wake = " ".join(f"M{300 - 26 * i},{108 + 3 * i} q-10,-5 -20,0" for i in range(1, 3))
     b.append(f'<g reserve="wake">{stroke(wake, 5)}</g>')
-    water = path("M-20,96 Q120,84 260,94 Q420,104 560,92 Q680,84 790,96 L790,170 L-20,170 Z")
+    water = path("M240,104 Q300,90 380,94 Q500,104 600,92 Q690,86 760,96 L760,170 L230,170 Q200,130 240,104 Z")
     b.append(wash("#8cc4dc", [water], d=0.7, edge=0.7, soft=0.25, wob=0.4, gran=0.15, extra='keepout="boat,wake" dry="0"'))
-    b.append(wash("#5fa3c4", [path("M-20,124 Q200,114 420,128 Q600,138 790,122 L790,170 L-20,170 Z")], d=0.45, soft=0.5,
+    b.append(wash("#5fa3c4", [path("M260,128 Q420,122 520,130 Q620,138 760,124 L760,170 L250,170 Z")], d=0.45, soft=0.5,
                   extra='keepout="boat,wake" dry="0"'))
-    b.append(ink("#ffffff", [path("M60,112 q12,-5 24,0 M520,116 q12,-5 24,0 M640,104 q10,-4 20,0 M200,130 q12,-5 24,0")],
+    b.append(ink("#ffffff", [path("M560,140 q12,-5 24,0 M520,116 q12,-5 24,0 M640,104 q10,-4 20,0 M380,136 q12,-5 24,0")],
                  d=0.8, w=3, wob=0.2))
     # the boat: white hull with a red stripe, a little windscreen, three passengers waving
     b.append(wash("#f4f1ea", [hull], d=0.6, edge=1.6, wob=0.1))
@@ -236,30 +236,32 @@ def jm_sunset():
         bowl = path(f"M{cx - 30},230 L{cx + 30},230 Q{cx + 32},336 {cx + 5},376 L{cx - 5},376 Q{cx - 32},336 {cx - 30},230 Z")
         stem = stroke(f"M{cx},376 L{cx},496 M{cx - 34},502 Q{cx},488 {cx + 34},502", 7)
         flutes.append((tf, bowl, stem, cx))
+    blob = "M40,200 Q20,120 90,92 Q160,52 250,70 Q340,44 420,84 Q500,110 498,200 Q520,300 500,380 Q512,470 440,500 Q340,530 250,512 Q150,532 80,500 Q16,460 30,380 Q8,290 40,200 Z"
+    b.append(f'<g reserve="out"><path fill-rule="evenodd" d="M-60,-60 L580,-60 L580,620 L-60,620 Z {blob}"/></g>')
     b.append(f'<g reserve="fl">{"".join(G([bw, st], tf) for tf, bw, st, _ in flutes)}</g>')
     b.append(f'<g reserve="sun">{circle(260, 286, 50)}</g>')
     # sunset bands, warm at the horizon, rosy, then lilac above
-    b.append(wash("#c9a6d8", [sky], d=0.55, soft=0.55, wob=0.4, extra='keepout="fl" dry="0"'))
-    b.append(wash("#f2a7b4", [path("M16,170 Q260,130 504,170 L504,340 L16,340 Z")], d=0.6, soft=0.6, wob=0.4, extra='keepout="fl,sun" dry="0"'))
-    b.append(wash("#f6b26b", [path("M16,236 Q260,206 504,236 L504,350 L16,350 Z")], d=0.65, soft=0.55, wob=0.4, extra='keepout="fl,sun" dry="0"'))
-    b.append(wash("#f9d77e", [circle(260, 286, 50)], d=0.85, soft=0.2, wob=0.1, extra='keepout="fl" dry="0"'))
+    b.append(wash("#c9a6d8", [sky], d=0.55, soft=0.55, wob=0.4, extra='keepout="fl,out" dry="0"'))
+    b.append(wash("#f2a7b4", [path("M16,170 Q260,130 504,170 L504,340 L16,340 Z")], d=0.6, soft=0.6, wob=0.4, extra='keepout="fl,sun,out" dry="0"'))
+    b.append(wash("#f6b26b", [path("M16,236 Q260,206 504,236 L504,350 L16,350 Z")], d=0.65, soft=0.55, wob=0.4, extra='keepout="fl,sun,out" dry="0"'))
+    b.append(wash("#f9d77e", [circle(260, 286, 50)], d=0.85, soft=0.2, wob=0.1, extra='keepout="fl,out" dry="0"'))
     # rolling lawn and the house on the hill, string lights between two posts
     lawn = path("M16,340 Q140,310 260,330 Q400,350 504,322 L504,470 Q504,520 454,520 L66,520 Q16,520 16,470 Z")
-    b.append(wash("#7fae6a", [lawn], d=0.7, edge=0.6, soft=0.35, wob=0.4, gran=0.15, extra='keepout="fl,sun" dry="0"'))
-    b.append(wash("#9a6a6a", [house], d=0.75, edge=1.1, wob=0.15, extra='keepout="fl"'))
+    b.append(wash("#7fae6a", [lawn], d=0.7, edge=0.6, soft=0.35, wob=0.4, gran=0.15, extra='keepout="fl,sun,out" dry="0"'))
+    b.append(wash("#9a6a6a", [house], d=0.75, edge=1.1, wob=0.15, extra='keepout="fl,out"'))
     b.append(wash("#f6d36a", [circle(276, 300, 4), circle(300, 296, 4), circle(380, 312, 4), circle(400, 312, 4)], d=0.9, wob=0.02,
-                  extra='keepout="fl" dry="0"'))
+                  extra='keepout="fl,out" dry="0"'))
     b.append(ink("#6a5646", [path("M60,380 L60,250 M470,370 L470,240 M60,256 Q265,330 470,246")], d=0.7, w=3, wob=0.2))
     for i in range(1, 12):
         t = i / 12
         x = (1 - t) ** 2 * 60 + 2 * (1 - t) * t * 265 + t * t * 470
         y = (1 - t) ** 2 * 256 + 2 * (1 - t) * t * 330 + t * t * 246
-        b.append(wash("#fff1a8", [circle(x, y + 7, 6)], d=0.85, soft=0.15, wob=0.02, extra='keepout="fl" dry="0"'))
+        b.append(wash("#fff1a8", [circle(x, y + 7, 6)], d=0.85, soft=0.15, wob=0.02, extra='keepout="fl,out" dry="0"'))
     # two tiny dancers on the lawn
     for dx, c in ((120, "#e8e4f0"), (146, "#3a3a52")):
-        b.append(wash(c, [path(f"M{dx - 8},{420} L{dx},{384} L{dx + 8},{420} Z")], d=0.85, wob=0.05, extra='keepout="fl"'))
-        b.append(wash("#f2c9a8", [circle(dx, 378, 6)], d=0.85, wob=0.05, extra='keepout="fl"'))
-    b.append(wash("#e05a6a", [heart(133, 356, 12)], d=0.85, wob=0.05, extra='keepout="fl"'))
+        b.append(wash(c, [path(f"M{dx - 8},{420} L{dx},{384} L{dx + 8},{420} Z")], d=0.85, wob=0.05, extra='keepout="fl,out"'))
+        b.append(wash("#f2c9a8", [circle(dx, 378, 6)], d=0.85, wob=0.05, extra='keepout="fl,out"'))
+    b.append(wash("#e05a6a", [heart(133, 356, 12)], d=0.85, wob=0.05, extra='keepout="fl,out"'))
     # flutes in front
     for tf, bowl, st, cx in flutes:
         fizz = path(f"M{cx - 27},268 L{cx + 27},268 Q{cx + 27},334 {cx + 5},370 L{cx - 5},370 Q{cx - 27},334 {cx - 27},268 Z")
@@ -280,7 +282,7 @@ def jm_party():
     clouds = [path(f"M{x - 40},{y + 10} Q{x - 46},{y - 14} {x - 20},{y - 14} Q{x - 10},{y - 36} {x + 14},{y - 28} "
                    f"Q{x + 40},{y - 34} {x + 42},{y - 6} Q{x + 56},{y + 10} {x + 36},{y + 14} Z")
               for x, y in ((120, 120), (360, 80), (520, 200), (90, 330), (560, 420), (110, 560))]
-    wall = path("M40,90 Q30,40 90,40 Q330,10 570,36 Q616,40 612,96 Q630,400 618,700 Q612,744 566,744 Q330,770 82,750 Q36,744 38,700 Q20,400 40,90 Z")
+    wall = path("M60,180 Q30,80 130,60 Q220,20 320,50 Q430,14 520,60 Q620,90 600,200 Q640,320 606,440 Q636,580 590,680 Q560,770 450,760 Q330,790 210,760 Q80,780 50,680 Q14,560 44,440 Q10,300 60,180 Z")
     gift_sil = [rrect(150, 520, 470, 760, 6), rrect(196, 380, 420, 516, 6), path("M226,296 L392,296 L392,378 L226,378 Z")]
     b.append(f'<g reserve="cl">{"".join(clouds)}</g>')
     b.append(f'<g reserve="gift">{"".join(gift_sil)}</g>')
@@ -323,6 +325,14 @@ RUN = [(470, 930), (520, 946), (580, 930), (620, 900), (600, 876), (574, 892), (
        (712, 872)]
 
 
+RUN_R = [(60, 934), (120, 912), (180, 930), (240, 946), (300, 928), (340, 902), (318, 878), (294, 898), (330, 926),
+         (392, 920)]
+
+
+def jm_run_r():
+    return trail(RUN_R, color="#9a7864").replace('stroke-width="4.5"', 'stroke-width="5.5"')
+
+
 def jm_run():
     return trail(RUN, color="#9a7864").replace('stroke-width="4.5"', 'stroke-width="5.5"')
 
@@ -338,6 +348,7 @@ PIECES = {
     "jm_flutes": (jm_flutes, 1000, True),
     "jm_run": (jm_run, 1536, False),
     "jm_boat": (jm_boat, 1920, False),
+    "jm_run_r": (jm_run_r, 1536, False),
     "jm_sunset": (jm_sunset, 1000, True),
     "jm_party": (jm_party, 1300, True),
 }
