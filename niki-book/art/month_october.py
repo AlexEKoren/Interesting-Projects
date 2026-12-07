@@ -30,7 +30,7 @@ def _maple_leaves(rng, spots):
         c = rng.choice(AUTUMN)
         r = rng.uniform(-60, 60)
         if rng.random() < 0.7:
-            out.append(wash(c, [maple(x, y, s, rot=r)], d=0.72, edge=1.0, wob=0.3, gran=0.15))
+            out.append(wash(c, [maple(x, y, s, rot=r)], d=0.72, edge=0.9, wob=0.3, gran=0.15, extra='dry="0"'))
             out.append(ink(c, [path(f"M{x:.0f},{y + s * 0.36:.0f} l{s * 0.1 * math.sin(math.radians(-r)):.1f},{s * 0.5:.1f}")],
                            d=0.7, w=max(1.6, s / 30), wob=0.2))
         else:
@@ -42,7 +42,7 @@ def _maple_leaves(rng, spots):
             side = lambda k: (x + ca * Wd / 2 * k, y + sa * Wd / 2 * k)
             a, b_ = side(1), side(-1)
             out.append(wash(c, [path(f"M{bot[0]:.1f},{bot[1]:.1f} Q{a[0]:.1f},{a[1]:.1f} {tip[0]:.1f},{tip[1]:.1f} "
-                                     f"Q{b_[0]:.1f},{b_[1]:.1f} {bot[0]:.1f},{bot[1]:.1f} Z")], d=0.7, edge=1.0, wob=0.25))
+                                     f"Q{b_[0]:.1f},{b_[1]:.1f} {bot[0]:.1f},{bot[1]:.1f} Z")], d=0.7, edge=0.9, wob=0.25, extra='dry="0"'))
             out.append(ink(c, [path(f"M{bot[0]:.1f},{bot[1]:.1f} L{tip[0]:.1f},{tip[1]:.1f}")], d=0.6, w=1.4, wob=0.1))
     return out
 
@@ -52,7 +52,7 @@ def leaves_l():
     rng = random.Random(7)
     spots = [(120, 140, 88), (200, 330, 54), (70, 460, 70), (210, 560, 36), (120, 690, 104), (250, 760, 30),
              (40, 300, 30), (260, 130, 34), (160, 860, 46), (40, 600, 26), (730, 180, 30), (735, 420, 24),
-             (720, 640, 34), (600, 820, 22), (470, 900, 28), (360, 820, 20), (250, 470, 22), (705, 920, 26)]
+             (720, 640, 34), (330, 830, 20), (250, 470, 22)]
     b = _maple_leaves(rng, spots)
     # the wind: a few loose breezy strokes the leaves ride on
     b.append(ink("#b8a898", [path("M20,230 q60,-30 120,0 t120,-6 M60,520 q50,-24 100,0 t90,0 M160,780 q40,-20 80,0 t70,0")],
@@ -63,7 +63,7 @@ def leaves_l():
 def leaves_r():
     """A few leaves that blew over onto the right page, kept out of the text."""
     rng = random.Random(19)
-    spots = [(40, 120, 22), (560, 40, 30), (700, 520, 26), (40, 470, 20), (560, 560, 20)]
+    spots = [(40, 120, 22), (560, 40, 30), (700, 520, 26), (40, 470, 20)]
     return svg(768, 960, "".join(_maple_leaves(rng, spots)))
 
 

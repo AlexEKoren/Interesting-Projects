@@ -104,7 +104,7 @@ def ap_bridges():
 
 
 # ------------------------------------------------------------------------------------------------ rain into the nightstand
-RAIN_TRAIL = [(126, 128), (150, 196), (112, 262), (90, 330), (128, 398), (150, 450), (118, 512), (102, 560)]
+RAIN_TRAIL = [(126, 128), (150, 196), (112, 262), (90, 330), (128, 398), (150, 450), (110, 500), (114, 538)]
 
 
 def ap_rain():
@@ -185,27 +185,36 @@ def ap_hop():
 
 # ------------------------------------------------------------------------------------------------ cheese, tacos
 def ap_wedge():
+    """A classic cheese wedge, point to the left."""
     b = []
-    wedge = path("M10,70 L104,70 L104,40 Q60,20 10,48 Z")
-    b.append(wash("#f5c955", [wedge], d=0.75, edge=1.3, wob=0.12, gran=0.15))
-    b.append(wash("#f9e08a", [path("M10,48 Q60,20 104,40 L104,46 Q60,30 10,54 Z")], d=0.5, wob=0.1))
-    b.append(wash("#d9a032", [circle(40, 58, 6), circle(70, 50, 4.5), circle(86, 62, 5), circle(58, 66, 3)], d=0.6, wob=0.1))
-    b.append(ink("#b98a3a", [wedge], d=0.45, w=1.6, wob=0.1))
-    b.append(wash("#9aa3b8", [ellipse(58, 74, 50, 4)], d=0.25, soft=0.5))
-    return svg(116, 84, "".join(b))
+    side = path("M8,70 L104,70 L104,34 Z")
+    top = path("M8,70 L104,34 L112,30 L18,64 Z")
+    rind = path("M104,70 L104,34 L112,30 L112,64 Z")
+    b.append(wash("#f5c955", [side], d=0.75, edge=1.3, wob=0.1, gran=0.15))
+    b.append(wash("#fae49a", [top], d=0.55, edge=1.3, wob=0.1))
+    b.append(wash("#e7a83c", [rind], d=0.75, wob=0.08))
+    b.append(wash("#d9a032", [circle(62, 60, 5), circle(84, 52, 4), circle(92, 63, 3.5), circle(44, 66, 2.6)], d=0.6, wob=0.1))
+    b.append(ink("#b98a3a", [path("M8,70 L104,70 L104,34 Z M104,34 L112,30 L112,64 L104,70 M8,70 L18,64 L112,30")], d=0.45, w=1.5, wob=0.08))
+    b.append(wash("#9aa3b8", [ellipse(60, 74, 52, 4)], d=0.25, soft=0.5))
+    return svg(120, 82, "".join(b))
 
 
 def ap_taco():
+    """A side-on taco: lettuce, tomato and cheese frilling over the top of the shell."""
     b = []
-    shell = path("M12,74 Q14,18 66,16 Q118,18 120,74 Q66,64 12,74 Z")
-    b.append(wash("#8cc063", [path("M18,58 q8,-30 22,-36 q-2,10 8,8 q6,-12 18,-12 q8,8 18,2 q10,6 16,16 q4,10 14,12 q4,8 2,14 Z")],
-                  d=0.7, wob=0.25))
-    b.append(wash("#e0553f", [circle(42, 30, 6), circle(74, 24, 6), circle(98, 38, 5.5)], d=0.75, wob=0.1))
-    b.append(wash("#f2f0e8", [circle(58, 34, 4), circle(86, 32, 4)], d=0.35, wob=0.1))
+    shell = path("M10,76 Q10,26 66,24 Q122,26 122,76 Z")
+    b.insert(0, f'<g reserve="shell">{shell}</g>')
+    frill = "M6,64 " + " ".join(f"Q{x + 6},{y - 14} {x + 12},{y}" for x, y in
+                               [(6, 64), (18, 44), (30, 30), (42, 22), (54, 18), (66, 18), (78, 20), (90, 26), (102, 36), (114, 50)]) + \
+        " L126,64 L126,80 L6,80 Z"
+    b.append(wash("#8cc063", [path(frill)], d=0.7, wob=0.2, extra='keepout="shell"'))
+    b.append(wash("#e0553f", [circle(34, 20, 6), circle(70, 12, 6.5), circle(102, 26, 5.5)], d=0.8, wob=0.1, extra='keepout="shell"'))
+    b.append(wash("#f6d35a", [path("M48,14 l6,-6 l4,8 Z"), path("M86,14 l7,-5 l2,9 Z")], d=0.7, wob=0.1, extra='keepout="shell"'))
     b.append(wash("#f1c46a", [shell], d=0.75, edge=1.3, wob=0.12, gran=0.25))
+    b.append(wash("#d99a48", [circle(40, 56, 2.5), circle(70, 46, 2.5), circle(96, 60, 2.5), circle(58, 66, 2)], d=0.6, wob=0.1))
     b.append(ink("#c08a3a", [shell], d=0.45, w=1.6, wob=0.1))
-    b.append(wash("#9aa3b8", [ellipse(66, 80, 52, 4)], d=0.25, soft=0.5))
-    return svg(132, 88, "".join(b))
+    b.append(wash("#9aa3b8", [ellipse(66, 82, 54, 4)], d=0.25, soft=0.5))
+    return svg(132, 90, "".join(b))
 
 
 # ------------------------------------------------------------------------------------------------ cape cod sea
@@ -228,11 +237,16 @@ def ap_train():
     """Hudson hills, the river, and a little red train heading right and off the page."""
     b = []
     W = 800
-    b.append(wash("#f4dca0", [circle(612, 70, 26)], d=0.45, soft=0.3))
+    e0, ground = 580, 302
+    puffs = [(e0 + 150, ground - 120, 14), (e0 + 120, ground - 150, 18), (e0 + 80, ground - 178, 22), (e0 + 26, ground - 196, 24),
+             (e0 - 40, ground - 206, 20), (e0 - 96, ground - 210, 15)]
+    b.append(f'<g reserve="steam">{"".join(circle(x, y, r) for x, y, r in puffs)}</g>')
+    b.append(wash("#f4dca0", [circle(700, 60, 26)], d=0.45, soft=0.3, extra='keepout="steam"'))
     b.append(wash("#aeb8d6", [path(f"M40,190 Q110,96 200,120 Q270,60 360,104 Q440,64 520,110 Q600,80 680,126 Q740,110 {W},140 "
-                                   f"L{W},230 L40,230 Z")], d=0.45, edge=1.0, wob=0.4, gran=0.15))
+                                   f"L{W},230 L40,230 Z")], d=0.45, edge=1.0, wob=0.4, gran=0.15,
+                  extra='keepout="steam"'))
     b.append(wash("#8fb87e", [path(f"M30,210 Q130,150 240,172 Q330,140 430,170 Q540,146 640,176 Q720,160 {W},180 L{W},236 L30,236 Z")],
-                  d=0.55, edge=1.0, wob=0.4, gran=0.2))
+                  d=0.55, edge=1.0, wob=0.4, gran=0.2, extra='keepout="steam"'))
     # a little village on the near hill: houses + a steeple
     hs = [(96, 196, 18, 14), (122, 200, 16, 12), (150, 194, 20, 15), (190, 198, 16, 12)]
     b.append(wash("#f2e6d0", [path(f"M{x},{y} l0,-{h} l{w / 2},-9 l{w / 2},9 l0,{h} Z") for x, y, w, h in hs]
@@ -242,7 +256,6 @@ def ap_train():
     b.append(ink(WATER_D, [path("M80,248 q8,-5 16,0 M260,252 q8,-5 16,0 M470,246 q8,-5 16,0 M640,252 q8,-5 16,0")],
                  d=0.4, w=2, wob=0.3))
     # embankment and track
-    ground = 302
     b.append(wash("#d9c7a2", [path(f"M0,{ground - 10} Q400,{ground - 18} {W},{ground - 10} L{W},{ground + 12} L0,{ground + 12} Z")],
                   d=0.45, wob=0.3))
     ties = " ".join(f"M{x},{ground - 3} L{x + 4},{ground + 5}" for x in range(6, W, 16))
@@ -264,7 +277,6 @@ def ap_train():
                                   f" M{cars[0][1]},{ground - 24} L{cars[1][0]},{ground - 24} M{cars[1][1]},{ground - 24} L580,{ground - 24}")],
                  d=0.6, w=2.4, wob=0.05))
     # engine: cab at the back, boiler forward, stack, cowcatcher
-    e0 = 580
     eng = [path(f"M{e0},{ground - 14} L{e0},{ground - 86} L{e0 + 58},{ground - 86} L{e0 + 58},{ground - 14} Z"),
            path(f"M{e0 + 58},{ground - 18} L{e0 + 58},{ground - 60} Q{e0 + 150},{ground - 66} {e0 + 176},{ground - 54} "
                 f"L{e0 + 176},{ground - 18} Z")]
@@ -281,11 +293,9 @@ def ap_train():
     b.append(wash("#3f4656", [circle(x, y, 16 if (x, y) in big else 11) for x, y in wheels], d=0.8, wob=0.06))
     b.append(wash("#c9c4bc", [circle(x, y, 4) for x, y in wheels], d=0.6, wob=0.05))
     b.append(ink("#3f4656", [path(f"M{e0 + 84},{ground - 16} L{e0 + 124},{ground - 16}")], d=0.7, w=3, wob=0.05))
-    # puffs of steam trailing back and up
-    puffs = [(e0 + 150, ground - 120, 14), (e0 + 120, ground - 150, 18), (e0 + 80, ground - 178, 22), (e0 + 26, ground - 196, 24),
-             (e0 - 40, ground - 206, 20), (e0 - 96, ground - 210, 15)]
-    b.append(wash("#e4e4ea", [circle(x, y, r) for x, y, r in puffs], d=0.5, edge=1.5, wob=0.35))
-    b.append(ink("#b8bcc8", [circle(x, y, r) for x, y, r in puffs[:4]], d=0.25, w=1.3, wob=0.3))
+    # puffs of steam trailing back and up (reserved out of the hills)
+    b.append(wash("#e6e7ee", [circle(x, y, r) for x, y, r in puffs], d=0.35, edge=1.5, wob=0.3))
+    b.append(ink("#aeb3c4", [circle(x, y, r) for x, y, r in puffs], d=0.4, w=1.6, wob=0.3))
     # foreground grass + blossom trees and forsythia
     b.append(wash("#b6d48a", [path(f"M0,{ground + 10} Q200,{ground + 2} 420,{ground + 12} Q620,{ground + 4} {W},{ground + 12} "
                                    f"L{W},360 L0,360 Z")], d=0.5, edge=1.0, wob=0.4, gran=0.2))
