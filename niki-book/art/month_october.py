@@ -1,0 +1,321 @@
+"""October spread (the moving month): a dollhouse cutaway apartment across the bottom of the right page,
+leaves drifting across the left page, keys dangling from the top edge, and the running thread.
+Run from niki-book/:  python3 art/month_october.py [key ...]
+"""
+import math
+import os
+import random
+import sys
+import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from storybook import HERE, watercolor, svg, wash, ink, path, ellipse, circle, stroke, text, maple  # noqa: E402
+from storybook import PEACH, MINT, SKY, BUTTER, ROSE  # noqa: E402,F401
+from fill_b import rot, poly, blob, rrect, sparkle, bird  # noqa: E402,F401
+from concept_b import trail  # noqa: E402
+import importlib.util  # noqa: E402
+_spec = importlib.util.spec_from_file_location("art_month_september", os.path.join(os.path.dirname(os.path.abspath(__file__)), "month_september.py"))
+_sep = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_sep)
+hires, crop = _sep.hires, _sep.crop
+
+AUTUMN = ["#d9622b", "#e8923a", "#c4442e", "#e9b43c", "#b8642a", "#9b2d3a"]
+BROWN = "#6e5244"
+
+
+def _maple_leaves(rng, spots):
+    out = []
+    for x, y, s in spots:
+        c = rng.choice(AUTUMN)
+        r = rng.uniform(-60, 60)
+        if rng.random() < 0.7:
+            out.append(wash(c, [maple(x, y, s, rot=r)], d=0.72, edge=1.0, wob=0.3, gran=0.15))
+            out.append(ink(c, [path(f"M{x:.0f},{y + s * 0.36:.0f} l{s * 0.1 * math.sin(math.radians(-r)):.1f},{s * 0.5:.1f}")],
+                           d=0.7, w=max(1.6, s / 30), wob=0.2))
+        else:
+            rr = math.radians(r)
+            L, Wd = s * 1.5, s * 0.6
+            ca, sa = math.cos(rr), math.sin(rr)
+            tip = (x + sa * L / 2, y - ca * L / 2)
+            bot = (x - sa * L / 2, y + ca * L / 2)
+            side = lambda k: (x + ca * Wd / 2 * k, y + sa * Wd / 2 * k)
+            a, b_ = side(1), side(-1)
+            out.append(wash(c, [path(f"M{bot[0]:.1f},{bot[1]:.1f} Q{a[0]:.1f},{a[1]:.1f} {tip[0]:.1f},{tip[1]:.1f} "
+                                     f"Q{b_[0]:.1f},{b_[1]:.1f} {bot[0]:.1f},{bot[1]:.1f} Z")], d=0.7, edge=1.0, wob=0.25))
+            out.append(ink(c, [path(f"M{bot[0]:.1f},{bot[1]:.1f} L{tip[0]:.1f},{tip[1]:.1f}")], d=0.6, w=1.4, wob=0.1))
+    return out
+
+
+def leaves_l():
+    """Leaves blowing across the left page (768x960), big ones in the margin, small ones drifting over to the gutter."""
+    rng = random.Random(7)
+    spots = [(120, 140, 88), (200, 330, 54), (70, 460, 70), (210, 560, 36), (120, 690, 104), (250, 760, 30),
+             (40, 300, 30), (260, 130, 34), (160, 860, 46), (40, 600, 26), (730, 180, 30), (735, 420, 24),
+             (720, 640, 34), (600, 820, 22), (470, 900, 28), (360, 820, 20), (250, 470, 22), (705, 920, 26)]
+    b = _maple_leaves(rng, spots)
+    # the wind: a few loose breezy strokes the leaves ride on
+    b.append(ink("#b8a898", [path("M20,230 q60,-30 120,0 t120,-6 M60,520 q50,-24 100,0 t90,0 M160,780 q40,-20 80,0 t70,0")],
+                 d=0.35, w=2.2, wob=0.4))
+    return svg(768, 960, "".join(b))
+
+
+def leaves_r():
+    """A few leaves that blew over onto the right page, kept out of the text."""
+    rng = random.Random(19)
+    spots = [(40, 120, 22), (560, 40, 30), (700, 520, 26), (40, 470, 20), (560, 560, 20)]
+    return svg(768, 960, "".join(_maple_leaves(rng, spots)))
+
+
+def keys_ribbon():
+    """Keys on a ribbon, dangling from the top edge of the page."""
+    W, H = 200, 520
+    b = []
+    b.append(wash("#e07a8a", [path("M96,0 Q84,90 104,180 Q120,260 98,330 L108,332 Q130,260 114,180 Q94,90 106,0 Z")],
+                  d=0.75, edge=1.0, wob=0.2))
+    ring = stroke("M102,370 m-34,0 a34,34 0 1,0 68,0 a34,34 0 1,0 -68,0", 7)
+    b.append(wash("#8a93a3", [ring, stroke("M103,330 L103,338", 5)], d=0.75, wob=0.12))
+
+    def key(x, y, ang, col, big):
+        r = 16 if big else 12
+        L = 92 if big else 70
+        bow = f"M{x - r},{y} a{r},{r} 0 1,0 {2 * r},0 a{r},{r} 0 1,0 {-2 * r},0 Z M{x - 6},{y} a6,6 0 1,1 12,0 a6,6 0 1,1 -12,0 Z"
+        shaft = f"M{x - 4},{y + r - 2} L{x + 4},{y + r - 2} L{x + 4},{y + L} L{x - 4},{y + L} Z"
+        bits = f"M{x + 4},{y + L - 22} l14,0 l0,8 l-6,0 l0,6 l6,0 l0,8 l-14,0 Z"
+        g = f'<g transform="rotate({ang} {x} {y - r})"><path d="{bow} {shaft} {bits}" fill-rule="evenodd"/></g>'
+        return wash(col, [g], d=0.8, edge=0.8, wob=0.15)
+    b.append(key(84, 418, 18, "#d9a94a", True))
+    b.append(key(124, 416, -14, "#b7bec9", False))
+    b.append(wash("#7ab4e8", [path("M100,404 l-10,6 l0,30 q10,10 20,0 l0,-30 Z")], d=0.75, wob=0.15))
+    b.append(wash("#ef8fa0", [path("M150,396 c-10,-14 -30,-2 -18,14 l18,16 l18,-16 c12,-16 -8,-28 -18,-14 Z")],
+                  d=0.8, wob=0.15))
+    return svg(W, H, "".join(b))
+
+
+def dollhouse():
+    """A cutaway brick walk-up: rooftop lunch under string lights, a pasta kitchen, a half-packed room,
+    and the front hall with keys by the door and a pumpkin on the stoop."""
+    W, H = 760, 440
+    X0, X1 = 90, 660           # building outer walls
+    T = 110                    # top of the roof slab
+    F3, F2, F1 = (124, 222), (232, 330), (340, 440)
+    b = []
+    # --- a tree beside the house, and the sky glow behind the roof
+    b.append(wash("#f4dcc0", [blob(70, 0, 700, 140, seed=4, n=16, jit=0.1)], d=0.25, soft=0.8))
+    b.append(wash("#8a6a50", [path("M40,440 L44,330 Q30,300 14,286 L20,282 Q38,296 48,312 Q54,280 74,262 L80,268 "
+                                   "Q62,290 58,330 L62,440 Z")], d=0.7, wob=0.2))
+    crown = [blob(-20, 180, 120, 300, seed=11), blob(10, 150, 100, 230, seed=5)]
+    b.append(wash("#e8923a", crown, d=0.6, edge=1.1, wob=0.4, gran=0.3))
+    b.append(wash("#c4442e", [blob(-10, 230, 60, 290, seed=8), blob(50, 170, 100, 220, seed=9)], d=0.45, soft=0.4, wob=0.3))
+    # --- brick shell and floor slabs
+    shell = path(f"M{X0},{T} L{X1},{T} L{X1},{H} L{X0},{H} Z "
+                 f"M{X0 + 14},{F3[0]} L{X1 - 14},{F3[0]} L{X1 - 14},{F3[1]} L{X0 + 14},{F3[1]} Z "
+                 f"M{X0 + 14},{F2[0]} L{X1 - 14},{F2[0]} L{X1 - 14},{F2[1]} L{X0 + 14},{F2[1]} Z "
+                 f"M{X0 + 14},{F1[0]} L{X1 - 14},{F1[0]} L{X1 - 14},{H} L{X0 + 14},{H} Z", 'fill-rule="evenodd"')
+    b.append(wash("#c97a5c", [shell], d=0.72, edge=0.9, wob=0.15, gran=0.25))
+    bricks = []
+    for y in range(T + 6, H, 9):
+        for x in (X0 + 4, X1 - 10):
+            bricks.append(f"M{x + (3 if (y // 9) % 2 else 0)},{y} l5,0")
+    b.append(ink("#8a4a36", [path(" ".join(bricks))], d=0.45, w=1.6, wob=0.2))
+    b.append(wash("#7a5a4c", [path(f"M{X0 - 8},{T - 8} L{X1 + 8},{T - 8} L{X1 + 8},{T + 2} L{X0 - 8},{T + 2} Z")],
+                  d=0.8, wob=0.1))
+    # --- room walls (light), floors (wood)
+    xa, xb = X0 + 14, X1 - 14
+    b.append(wash("#f5dc9c", [path(f"M{xa},{F3[0]} L{xb},{F3[0]} L{xb},{F3[1]} L{xa},{F3[1]} Z")], d=0.3, wob=0.1))
+    b.append(wash("#bcdbe2", [path(f"M{xa},{F2[0]} L{xb},{F2[0]} L{xb},{F2[1]} L{xa},{F2[1]} Z")], d=0.3, wob=0.1))
+    b.append(wash("#f2c8b4", [path(f"M{xa},{F1[0]} L{xb},{F1[0]} L{xb},{H} L{xa},{H} Z")], d=0.28, wob=0.1))
+    floors = [path(f"M{xa},{f[1] - 8} L{xb},{f[1] - 8} L{xb},{f[1]} L{xa},{f[1]} Z") for f in (F3, F2)]
+    b.append(wash("#b98a5a", floors, d=0.55, wob=0.1))
+    # --- ROOF: string lights, bistro table, plants, water tower
+    for px in (120, 420):
+        b.append(ink(BROWN, [path(f"M{px},{T - 8} L{px},{T - 84}")], d=0.8, w=3, wob=0.05))
+    cord = []
+    bulbs = []
+    for i in range(41):
+        t = i / 40
+        x = 120 + 300 * t
+        y = T - 82 + 26 * math.sin(math.pi * t * 2) ** 2 * (1 if t < 0.5 else 0.8)
+        cord.append((x, y))
+        if i % 3 == 1:
+            bulbs.append((x, y + 7))
+    b.append(ink(BROWN, [path("M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in cord))], d=0.7, w=1.6, wob=0.1))
+    b.append(wash("#f6d36a", [ellipse(x, y + 2, 14, 12) for x, y in bulbs], d=0.35, soft=0.7))
+    cols = ["#f2c14a", "#e8708a", "#6cc0b0", "#f09a5a", "#7ab4e8"]
+    for i, (x, y) in enumerate(bulbs):
+        b.append(wash(cols[i % len(cols)], [ellipse(x, y, 3.6, 5)], d=0.85, wob=0.05, extra='dry="0"'))
+    # table and chairs
+    b.append(wash("#f0ece4", [ellipse(270, T - 40, 46, 9)], d=0.25, wob=0.1))
+    b.append(ink("#4a5560", [path(f"M224,{T - 40} Q270,{T - 26} 316,{T - 40} M270,{T - 34} L270,{T - 8} "
+                                  f"M254,{T - 8} L286,{T - 8} M196,{T - 62} L198,{T - 8} M196,{T - 40} L222,{T - 40} "
+                                  f"M222,{T - 40} L222,{T - 8} M344,{T - 62} L342,{T - 8} M344,{T - 40} L318,{T - 40} "
+                                  f"M318,{T - 40} L318,{T - 8}")], d=0.75, w=2.6, wob=0.1))
+    b.append(wash("#e3b06a", [path(f"M236,{T - 46} Q238,{T - 58} 254,{T - 58} Q270,{T - 58} 272,{T - 46} Z")], d=0.75, wob=0.1))
+    b.append(wash("#7fb06a", [path(f"M236,{T - 47} L272,{T - 47} L270,{T - 44} L238,{T - 44} Z")], d=0.75, wob=0.1))
+    b.append(wash("#f2c14a", [path(f"M290,{T - 44} l4,-14 l8,0 l4,14 Z")], d=0.6, wob=0.1))
+    b.append(wash("#e8708a", [path(f"M312,{T - 44} l-2,-10 l10,0 l-2,10 Z")], d=0.7, wob=0.1))
+    # potted plants on the parapet
+    for px, c in ((150, "#7fb06a"), (380, "#6a9a5a")):
+        b.append(wash("#c8784e", [path(f"M{px - 12},{T - 24} L{px + 12},{T - 24} L{px + 9},{T - 8} L{px - 9},{T - 8} Z")], d=0.75))
+        b.append(wash(c, [blob(px - 18, T - 52, px + 18, T - 22, seed=px)], d=0.65, edge=1.1, wob=0.35))
+    # water tower
+    wx = 560
+    b.append(ink(BROWN, [path(f"M{wx - 30},{T - 8} L{wx - 24},{T - 52} M{wx + 30},{T - 8} L{wx + 24},{T - 52} "
+                              f"M{wx},{T - 8} L{wx},{T - 52} M{wx - 28},{T - 24} L{wx + 28},{T - 40} "
+                              f"M{wx + 28},{T - 24} L{wx - 28},{T - 40}")], d=0.75, w=2.4, wob=0.1))
+    b.append(wash("#a07850", [path(f"M{wx - 34},{T - 52} L{wx + 34},{T - 52} L{wx + 32},{T - 104} L{wx - 32},{T - 104} Z")],
+                  d=0.7, edge=1.0, wob=0.15, gran=0.3))
+    b.append(ink("#5e4030", [path(" ".join(f"M{wx - 33},{T - 62 - 14 * k} L{wx + 33},{T - 62 - 14 * k}" for k in range(3)))],
+                 d=0.6, w=2, wob=0.1))
+    b.append(wash("#7a5a4c", [path(f"M{wx - 38},{T - 102} L{wx},{T - 134} L{wx + 38},{T - 102} Z")], d=0.8, wob=0.1))
+    b.append(ink(BROWN, [path(f"M{wx},{T - 134} L{wx},{T - 146}")], d=0.8, w=2, wob=0.05))
+    b.append(ink("#6a7a86", [bird(470, 24, 9), bird(500, 12, 6)], d=0.5, w=2, wob=0.2))
+    # --- 3RD FLOOR: the pasta kitchen
+    y0, y1 = F3
+    fl = y1 - 8
+    win = (530, y0 + 18, 600, y0 + 66)
+    b.append(wash("#cfe6f0", [rrect(*win, 4)], d=0.35, wob=0.05))
+    b.append(ink("#8a6a58", [path(f"M{win[0]},{win[1]} L{win[2]},{win[1]} L{win[2]},{win[3]} L{win[0]},{win[3]} Z "
+                                  f"M{(win[0] + win[2]) / 2},{win[1]} L{(win[0] + win[2]) / 2},{win[3]} "
+                                  f"M{win[0]},{(win[1] + win[3]) / 2} L{win[2]},{(win[1] + win[3]) / 2}")], d=0.7, w=2.2, wob=0.05))
+    b.append(wash("#f6d36a", [circle(584, y0 + 30, 7)], d=0.5, wob=0.05))
+    # counter with stove
+    b.append(wash("#7fb0a8", [path(f"M120,{y0 + 50} L300,{y0 + 50} L300,{fl} L120,{fl} Z")], d=0.6, wob=0.1))
+    b.append(wash("#d8c8b0", [path(f"M116,{y0 + 44} L304,{y0 + 44} L304,{y0 + 52} L116,{y0 + 52} Z")], d=0.6, wob=0.05))
+    b.append(ink("#4f7a74", [path(f"M180,{y0 + 54} L180,{fl - 2} M240,{y0 + 54} L240,{fl - 2} "
+                                  f"M168,{y0 + 70} l6,0 M228,{y0 + 70} l6,0 M288,{y0 + 70} l6,0")], d=0.6, w=1.8, wob=0.05))
+    b.append(wash("#5a6a78", [path(f"M136,{y0 + 22} L172,{y0 + 22} L170,{y0 + 44} L138,{y0 + 44} Z")], d=0.7, wob=0.1))
+    b.append(ink("#b8b0a8", [path(f"M146,{y0 + 18} q-6,-8 0,-14 t0,-12 M160,{y0 + 18} q-6,-8 0,-14 t0,-12")], d=0.45, w=2, wob=0.3))
+    b.append(wash("#f2c14a", [ellipse(210, y0 + 40, 14, 5)], d=0.6, wob=0.1))      # a nest of fettuccine
+    b.append(wash("#c9955a", [path(f"M236,{y0 + 40} L292,{y0 + 34} L293,{y0 + 39} L237,{y0 + 45} Z")], d=0.75, wob=0.1))
+    # the drying rack, hung with noodles
+    rx0, rx1, ry = 340, 470, y0 + 26
+    b.append(ink("#8a6a58", [path(f"M{rx0},{ry} L{rx1},{ry} M{rx0 + 10},{ry} L{rx0},{fl - 40} M{rx1 - 10},{ry} L{rx1},{fl - 40} "
+                                  f"M{rx0 + 4},{fl - 40} L{rx1 - 4},{fl - 40}")], d=0.75, w=2.6, wob=0.05))
+    noodles = []
+    for k in range(17):
+        x = rx0 + 8 + k * 7.2
+        dl = 28 + 10 * math.sin(k * 1.7)
+        noodles.append(f"M{x - 2},{ry + 1} q-3,{dl * 0.6:.0f} 1,{dl:.0f} M{x + 2},{ry + 1} q3,{dl * 0.6:.0f} -1,{dl:.0f}")
+    b.append(ink("#e0b040", [path(" ".join(noodles))], d=0.85, w=2.2, wob=0.2))
+    b.append(wash("#c8b088", [path(f"M{rx0 - 6},{fl - 40} L{rx1 + 6},{fl - 40} L{rx1 + 2},{fl} L{rx0 - 2},{fl} Z")], d=0.5, wob=0.1))
+    b.append(wash("#ece4d4", [path(f"M380,{fl - 40} Q400,{fl - 54} 420,{fl - 40} Z")], d=0.45, wob=0.2))  # flour hill
+    b.append(wash("#f2c14a", [circle(400, fl - 44, 4)], d=0.8, wob=0.05))
+    # fridge with a magnet
+    b.append(wash("#e6e2da", [rrect(490, y0 + 20, 520, fl, 5)], d=0.4, wob=0.05))
+    b.append(ink("#9a948c", [path(f"M490,{y0 + 46} L520,{y0 + 46} M494,{y0 + 30} l0,10 M494,{y0 + 52} l0,12")], d=0.6, w=1.8))
+    b.append(wash("#e8708a", [circle(510, y0 + 60, 4)], d=0.8))
+    b.append(wash("#7fb06a", [blob(610, y0 + 40, 632, fl - 18, seed=31)], d=0.6, wob=0.3))
+    b.append(wash("#c8784e", [path(f"M612,{fl - 20} L632,{fl - 20} L630,{fl} L614,{fl} Z")], d=0.75))
+    # --- 2ND FLOOR: half-packed
+    y0, y1 = F2
+    fl = y1 - 8
+    box = "#d4a66a"
+    bx = [(120, fl - 40, 186, fl), (128, fl - 74, 180, fl - 40), (196, fl - 34, 250, fl), (270, fl - 46, 340, fl),
+          (520, fl - 38, 580, fl), (528, fl - 70, 574, fl - 38)]
+    b.append(wash(box, [rrect(*r, 2) for r in bx], d=0.7, edge=0.9, wob=0.1, gran=0.2))
+    b.append(wash("#efe2c4", [path(f"M{(r[0] + r[2]) / 2 - 6},{r[1]} L{(r[0] + r[2]) / 2 + 6},{r[1]} "
+                                   f"L{(r[0] + r[2]) / 2 + 6},{r[1] + 14} L{(r[0] + r[2]) / 2 - 6},{r[1] + 14} Z") for r in bx],
+                  d=0.55, wob=0.05))
+    b.append(ink("#9a6a3a", [path(f"M270,{fl - 46} L252,{fl - 60} M340,{fl - 46} L358,{fl - 58}")], d=0.7, w=3, wob=0.05))
+    # things poking out of the open box: a lamp shade, a rolled poster, a plant
+    b.append(wash("#e8708a", [path(f"M286,{fl - 46} L280,{fl - 70} L300,{fl - 70} L306,{fl - 46} Z")], d=0.55, wob=0.1))
+    b.append(wash("#7ab4e8", [path(f"M318,{fl - 46} L326,{fl - 86} L332,{fl - 85} L324,{fl - 46} Z")], d=0.6, wob=0.1))
+    b.append(wash("#7fb06a", [blob(130, fl - 104, 176, fl - 74, seed=13)], d=0.65, wob=0.35))
+    b.append(wash("#c8784e", [path(f"M140,{fl - 84} L166,{fl - 84} L163,{fl - 74} L143,{fl - 74} Z")], d=0.75))
+    # rolled rug, frames leaning on the wall, tape
+    b.append(wash("#c4572a", [path(f"M372,{fl - 18} L470,{fl - 18} L470,{fl} L372,{fl} Z")], d=0.6, wob=0.1))
+    b.append(wash("#e8923a", [ellipse(470, fl - 9, 7, 9)], d=0.7))
+    b.append(wash("#c9955a", [path(f"M600,{fl} L614,{fl - 56} L640,{fl - 52} L630,{fl} Z")], d=0.6, wob=0.1))
+    b.append(wash("#bfe0d4", [path(f"M607,{fl - 6} L617,{fl - 48} L633,{fl - 46} L624,{fl - 6} Z")], d=0.35, wob=0.1))
+    b.append(ink(BROWN, [path(f"M208,{fl - 36} m-8,0 a8,6 0 1,0 16,0 a8,6 0 1,0 -16,0")], d=0.7, w=3))
+    # a frame-shaped clean patch where a picture used to hang
+    b.append(ink("#9ab8c0", [path(f"M392,{y0 + 18} L440,{y0 + 18} L440,{y0 + 52} L392,{y0 + 52} Z")], d=0.5, w=2, wob=0.15))
+    b.append(ink(BROWN, [circle(416, y0 + 12, 2)], d=0.8, w=2))
+    # the cat, supervising from the top box
+    cx, cy = 551, fl - 70
+    b.append(wash("#4a4248", [path(f"M{cx - 13},{cy} Q{cx - 15},{cy - 16} {cx - 8},{cy - 20} L{cx - 9},{cy - 30} L{cx - 3},{cy - 23} "
+                                   f"Q{cx},{cy - 25} {cx + 3},{cy - 23} L{cx + 9},{cy - 30} L{cx + 8},{cy - 20} "
+                                   f"Q{cx + 15},{cy - 16} {cx + 13},{cy} Z")], d=0.8, wob=0.1))
+    b.append(ink("#4a4248", [path(f"M{cx + 12},{cy - 2} q16,2 12,-18")], d=0.8, w=3, wob=0.15))
+    b.append(wash("#f2c14a", [circle(cx - 4, cy - 16, 1.8), circle(cx + 4, cy - 16, 1.8)], d=0.9, extra='dry="0"'))
+    # --- GROUND FLOOR: the front hall
+    y0 = F1[0]
+    fl = H - 4
+    b.append(wash("#5a7a9a", [rrect(118, y0 + 22, 168, fl, 3)], d=0.7, edge=0.9, wob=0.08))
+    b.append(wash("#cfe6f0", [rrect(128, y0 + 30, 158, y0 + 50, 3)], d=0.4))
+    b.append(wash("#f2c14a", [circle(160, y0 + 66, 3)], d=0.9))
+    b.append(wash("#c4572a", [rrect(112, fl - 4, 174, fl + 2, 2)], d=0.6))
+    # key hooks by the door, with keys
+    b.append(wash("#b98a5a", [rrect(186, y0 + 34, 230, y0 + 42, 2)], d=0.7))
+    b.append(ink(BROWN, [path(f"M196,{y0 + 42} l0,6 M208,{y0 + 42} l0,6 M220,{y0 + 42} l0,6")], d=0.8, w=1.8))
+    for kx, kc in ((196, "#d9a94a"), (208, "#b7bec9"), (220, "#d9a94a")):
+        b.append(ink("#8a93a3", [path(f"M{kx},{y0 + 54} m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0")], d=0.75, w=1.6))
+        b.append(wash(kc, [path(f"M{kx - 1.6},{y0 + 58} L{kx + 1.6},{y0 + 58} L{kx + 1.6},{y0 + 74} L{kx - 1.6},{y0 + 74} Z "
+                                f"M{kx + 1.6},{y0 + 68} l4,0 l0,3 l-4,0 Z")], d=0.85))
+    b.append(wash("#e8708a", [path(f"M206,{y0 + 54} c-2,-4 -8,-1 -5,3 l5,5 l5,-5 c3,-4 -3,-7 -5,-3 Z")], d=0.8))
+    # coat on a peg, umbrella, mail on the floor
+    b.append(wash("#9a6ab8", [path(f"M250,{y0 + 30} Q240,{y0 + 34} 238,{y0 + 70} L264,{y0 + 70} Q262,{y0 + 34} 250,{y0 + 30} Z")],
+                  d=0.6, wob=0.15))
+    b.append(wash("#f2f0ea", [path(f"M262,{fl} l14,-4 l10,4 Z"), path(f"M280,{fl} l12,-5 l12,5 Z")], d=0.4))
+    # the stairs
+    steps = []
+    sx, sy = 400, fl
+    for k in range(9):
+        steps.append(f"M{sx + k * 26},{sy - k * 10} L{sx + k * 26},{sy - (k + 1) * 10} L{sx + (k + 1) * 26},{sy - (k + 1) * 10}")
+    b.append(wash("#b98a5a", [path(f"M{sx},{fl} L{sx},{fl - 10} " + " ".join(f"L{sx + k * 26},{sy - (k + 1) * 10} L{sx + (k + 1) * 26},{sy - (k + 1) * 10}" for k in range(1, 9)) + f" L{sx + 234},{fl} Z")],
+                  d=0.55, wob=0.1, gran=0.2))
+    b.append(ink("#8a6a58", [path(" ".join(steps))], d=0.7, w=2, wob=0.05))
+    b.append(ink(BROWN, [path(f"M{sx + 6},{fl - 40} L{sx + 228},{fl - 128} " +
+                              " ".join(f"M{sx + 6 + k * 27},{fl - 40 - k * 10.6} L{sx + 6 + k * 27},{fl - 10 - k * 10}" for k in range(9)))],
+                 d=0.6, w=2, wob=0.05))
+    b.append(wash("#f6d36a", [ellipse(330, y0 + 10, 26, 16)], d=0.3, soft=0.7))
+    b.append(ink(BROWN, [path(f"M330,{y0} L330,{y0 + 8}")], d=0.7, w=1.6))
+    b.append(wash("#f2c14a", [path(f"M322,{y0 + 8} L338,{y0 + 8} L334,{y0 + 16} L326,{y0 + 16} Z")], d=0.7))
+    # stoop and pumpkins outside
+    b.append(wash("#b0a8a0", [path(f"M{X0 - 28},{H - 12} L{X0},{H - 12} L{X0},{H} L{X0 - 40},{H} Z")], d=0.5))
+    for px, py, r, c in ((72, H - 22, 16, "#e8823a"), (52, H - 14, 10, "#f0b25a")):
+        b.append(wash(c, [ellipse(px - r * 0.45, py, r * 0.7, r * 0.85), ellipse(px + r * 0.45, py, r * 0.7, r * 0.85),
+                          ellipse(px, py, r * 0.8, r * 0.9)], d=0.75, wob=0.2))
+        b.append(wash("#6b8a4a", [path(f"M{px - 2},{py - r * 0.8} l1,-7 l4,1 l-1,6 Z")], d=0.8))
+    b.append(ink("#b85a24", [path("M72,426 Q66,418 72,404 M72,426 Q78,418 72,404")], d=0.4, w=1.6))
+    # a leaf on the roof and one on the stoop
+    b.append(wash("#d9622b", [maple(470, T - 14, 12, rot=30)], d=0.7))
+    b.append(wash("#e9b43c", [maple(694, H - 10, 14, rot=-40)], d=0.7))
+    return svg(W, H, "".join(b))
+
+
+def run_trail():
+    """The final long run: dotted from the bottom-left of the left page, along the bottom, to the sammich."""
+    return trail([(40, 930), (110, 900), (180, 920), (220, 890), (190, 862), (160, 880), (200, 910), (290, 925),
+                  (370, 900), (440, 912), (500, 896)])
+
+
+PIECES = {
+    "octm_leaves_l": (leaves_l, 1920, False),
+    "octm_leaves_r": (leaves_r, 1920, False),
+    "octm_keys": (keys_ribbon, 520, True),
+    "octm_house": (dollhouse, 2200, True),
+    "octm_trail": (run_trail, 1920, False),
+}
+HIRES = {"oct_sandwich": 1000}
+
+if __name__ == "__main__":
+    import shutil
+    os.makedirs(os.path.join(HERE, "svg"), exist_ok=True)
+    os.makedirs(os.path.join(HERE, "png", "bare"), exist_ok=True)
+    want = sys.argv[1:] or list(PIECES) + list(HIRES)
+    for name in want:
+        if name in HIRES:
+            hires(name, HIRES[name])
+            print("ok", name, flush=True)
+            continue
+        fn, w, bare = PIECES[name]
+        p = os.path.join(HERE, "svg", f"sb_{name}.svg")
+        with open(p, "w") as f:
+            f.write(fn())
+        out = os.path.join(HERE, "png", f"sb_{name}.png")
+        watercolor.render(p, out, w, seed=zlib.crc32(name.encode()) % 1000)
+        if bare:
+            shutil.copy(out, os.path.join(HERE, "png", "bare", f"sb_{name}.png"))
+            crop(os.path.join(HERE, "png", "bare", f"sb_{name}.png"))
+        print("ok", name, flush=True)
