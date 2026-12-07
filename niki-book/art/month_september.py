@@ -76,21 +76,25 @@ def bunting():
     W, H = 1536, 200
     b = []
     swags = [((18, 10), (742, 14), 26, "  HAPPY  "), ((794, 14), (1520, 8), 30, "BIRTHDAY")]
-    letters, flags = [], []
+    letters, flags, cords, ties = [], [], [], []
     for (x0, y0), (x1, y1), dip, word in swags:
-        b.append(ink("#7a5a44", [path(f"M{x0},{y0} Q{(x0 + x1) / 2},{(y0 + y1) / 2 + dip * 2} {x1},{y1}")], d=0.6, w=2.6, wob=0.2))
+        cords.append(path(f"M{x0},{y0} Q{(x0 + x1) / 2},{(y0 + y1) / 2 + dip * 2} {x1},{y1}"))
         n = len(word) + (3 if word.strip() == "HAPPY" else 1)
         word = word.center(n)
         for i, ch in enumerate(word):
             x, y, a = sag(x0, y0, x1, y1, dip, (i + 0.5) / n)
             c = PARTY[(i + len(word)) % len(PARTY)]
-            flags.append((c, poly(rot([(-30, 0), (30, 0), (0, 70)], x, y, a))))
+            flags.append((c, poly(rot([(-30, -2), (30, -2), (0, 72)], x, y, a))))
+            ties.append(path(" ".join(f"M{px - 3:.1f},{py - 1:.1f} q3,5 6,0" for px, py in rot([(-24, 0), (24, 0)], x, y, a))))
             if ch.strip():
-                cx, cy = rot([(0, 30)], x, y, a)[0]
-                letters.append(f'<g transform="rotate({a:.1f} {cx:.1f} {cy:.1f})">{text(cx, cy + 9, ch, 34)}</g>')
+                cx, cy = rot([(0, 26)], x, y, a)[0]
+                letters.append(f'<g transform="rotate({a:.1f} {cx:.1f} {cy:.1f})">'
+                               f'{text(cx, cy + 12, ch, 40, family="Caveat", weight="bold")}</g>')
     b.insert(0, f'<g reserve="letters">{"".join(letters)}</g>')
     for c, f in flags:
-        b.append(wash(c, [f], d=0.7, edge=1.15, wob=0.3, gran=0.1, extra='keepout="letters"'))
+        b.append(wash(c, [f], d=0.62, edge=0.7, wob=0.18, gran=0.08, extra='keepout="letters" dry="0"'))
+    b.append(ink("#7a5a44", cords, d=0.75, w=2.4, wob=0.15))
+    b.append(ink("#7a5a44", ties, d=0.6, w=1.6, wob=0.1))
     return svg(W, H, "".join(b))
 
 
@@ -121,9 +125,9 @@ def beach_corner():
     """Fire Island in the bottom-left corner: sea, dunes and beach grass, the boardwalk, the striped lighthouse."""
     W, H = 320, 340
     b = []
-    b.append(wash(SKY, [path("M0,90 Q80,40 200,70 Q290,90 320,150 L320,200 L0,200 Z")], d=0.35, soft=0.5))
-    b.append(wash("#7fb3cf", [path("M0,178 Q160,168 320,182 L320,232 L0,236 Z")], d=0.55, wob=0.5, gran=0.15))
-    b.append(wash("#ecd29e", [path("M0,222 Q80,206 170,214 Q260,220 320,236 L320,340 L0,340 Z")], d=0.6, wob=0.4, gran=0.25))
+    b.append(wash(SKY, [path("M0,90 Q80,40 200,70 Q290,90 312,150 Q318,190 300,200 L0,200 Z")], d=0.3, soft=0.8))
+    b.append(wash("#7fb3cf", [path("M0,178 Q160,168 300,182 Q322,200 300,230 L0,236 Z")], d=0.55, wob=0.5, gran=0.15))
+    b.append(wash("#ecd29e", [path("M0,222 Q80,206 170,214 Q260,220 305,240 Q322,290 290,340 L0,340 Z")], d=0.6, wob=0.4, gran=0.25))
     b.append(wash("#d9b97c", [path("M0,262 Q70,224 150,250 Q200,264 230,300 L230,340 L0,340 Z")], d=0.45, soft=0.3, wob=0.4))
     # the striped lighthouse on the dune
     lx = 250

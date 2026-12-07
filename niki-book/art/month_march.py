@@ -124,7 +124,9 @@ def march_map():
     nx, ny = 1482, 334
     needle = (f"M{nx - 3},{ny} L{nx - 8},{ny - 130} L{nx - 22},{ny - 140} Q{nx},{ny - 156} {nx + 22},{ny - 140} "
               f"L{nx + 8},{ny - 130} L{nx + 3},{ny} Z M{nx - 1.5},{ny - 154} L{nx},{ny - 186} L{nx + 1.5},{ny - 154} Z")
-    b.append(wash("#c9cdd6", [path(needle)], d=0.65, wob=0.12, edge=1.3))
+    b.append(wash("#aab2c2", [path(needle)], d=0.75, wob=0.1, edge=1.3))
+    b.append(ink("#6a6f80", [path(f"M{nx - 3},{ny} L{nx - 8},{ny - 130} M{nx + 3},{ny} L{nx + 8},{ny - 130} "
+                                  f"M{nx - 7},{ny - 60} L{nx + 7},{ny - 60} M{nx},{ny - 156} L{nx},{ny - 186}")], d=0.5, w=1.6, wob=0.1))
     b.append(wash("#e08a5e", [path(f"M{nx - 22},{ny - 140} Q{nx},{ny - 156} {nx + 22},{ny - 140} Q{nx},{ny - 134} {nx - 22},{ny - 140} Z")],
                   d=0.7, wob=0.1))
     # rain cloud over Seattle

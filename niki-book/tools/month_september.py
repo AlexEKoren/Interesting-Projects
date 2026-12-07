@@ -15,7 +15,7 @@ LEFT = [
     M(PNG + "sb_sepm_confetti_l.png", "L", 0, 0, 768, 0, "under"),
     M(PNG + "sb_sepm_bunting.png", "L", 0, 0, 1536, 0, "under"),
     M("sepm_balloons", "L", 18, 150, 250, -3),
-    M("sepm_beach", "L", -8, 640, 300, 0, "under"),
+    M("sepm_beach", "L", -10, 676, 306, 0, "under"),
     M("sep_umbrella_hi", "L", 640, 140, 96, 6),
     M("sepm_honey", "L", 652, 292, 62, -6),
     M("motif_sep_2", "L", 236, 600, 36, 18),
@@ -23,14 +23,14 @@ LEFT = [
 RIGHT = [
     M(PNG + "sb_sepm_confetti_r.png", "R", 0, 0, 768, 0, "under"),
     M(PNG + "sb_sepm_bunting.png", "R", -768, 0, 1536, 0, "under"),
-    M(PNG + "sb_sepm_balloon.png", "R", 186, -40, 92, 4, "under"),
     M("sep_cake_hi", "R", 524, 112, 236, 3),
     M("sep_clocktower_hi", "R", 548, 420, 220, -2),
     M("sepm_tuna", "R", 450, 330, 66, -12),
     M("sep_ring_hi", "R", 470, 560, 56, 8),
     M(PNG + "sb_sepm_trail.png", "R", 0, 0, 768, 0, "under"),
-    M("jan_sneakers", "R", 500, 826, 74, -8),
-    M("motif_sep_1", "R", 620, 860, 44, 10), M("motif_sep_3", "R", 700, 760, 40, -12),
+    M("jan_sneakers", "R", 500, 826, 74, -8, cap="birthday-week miles", cx=360, cy=916, cr=-3),
+    M("sepm_balloon", "R", 630, 680, 72, 8),
+    M("motif_sep_1", "R", 92, 870, 40, -10), M("motif_sep_3", "R", 718, 600, 34, -12),
 ]
 
 OVR = {"manual": LEFT + RIGHT, "head": "left:300px; top:118px",
