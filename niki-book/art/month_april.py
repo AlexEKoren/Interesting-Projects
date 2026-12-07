@@ -321,6 +321,8 @@ def ap_cape():
     b.append(f'<g reserve="light">{tower}{lantern}</g>')
     b.append(f'<g reserve="sails">{sails}</g>')
     b.append(f'<g reserve="cot">{cottage}</g>')
+    dune = path("M232,178 Q262,150 312,160 Q360,146 410,160 Q446,166 452,186 Q420,198 340,198 Q262,198 232,178 Z")
+    b.append(f'<g reserve="dune">{dune}</g>')
     sky = path("M8,176 Q0,50 110,22 Q230,-4 350,14 Q456,32 454,176 Z")
     b.append(wash("#9cc6e6", [sky], d=0.62, edge=0.7, wob=0.5, gran=0.1, soft=0.3, extra='keepout="light,sails,cot" dry="0"'))
     b.append(wash("#f6cf9e", [path("M10,176 Q230,120 452,176 L452,150 Q230,100 10,150 Z")], d=0.4, soft=0.7,
@@ -328,10 +330,9 @@ def ap_cape():
     b.append(wash("#ffffff", [path("M60,60 Q70,48 90,52 Q100,40 118,48 Q136,48 134,62 Z")], d=0.0))
     # sea: deep blue, lighter at the far edge, fading into the paper at the bottom
     sea = path("M2,160 Q230,150 458,160 L458,226 Q340,252 230,244 Q110,254 2,232 Z")
-    b.append(wash("#3f86bf", [sea], d=0.72, edge=1.0, wob=0.45, gran=0.15, extra='keepout="light,sails,cot" dry="0"'))
-    b.append(wash("#7fb6dc", [path("M2,160 Q230,150 458,160 L458,172 Q230,162 2,172 Z")], d=0.45, soft=0.4))
+    b.append(wash("#3f86bf", [sea], d=0.72, edge=1.0, wob=0.45, gran=0.15, extra='keepout="light,sails,cot,dune" dry="0"'))
+    b.append(wash("#7fb6dc", [path("M2,160 Q230,150 458,160 L458,172 Q230,162 2,172 Z")], d=0.45, soft=0.4, extra='keepout="dune,light,cot"'))
     # the dune island
-    dune = path("M232,178 Q262,150 312,160 Q360,146 410,160 Q446,166 452,186 Q420,198 340,198 Q262,198 232,178 Z")
     b.append(wash("#e9c88a", [dune], d=0.8, edge=1.2, wob=0.3, gran=0.35, extra='keepout="light,cot"'))
     b.append(wash("#c9a46a", [path("M240,184 Q340,204 448,188 Q420,198 340,200 Q262,200 240,184 Z")], d=0.5, soft=0.3))
     grass = " ".join(f"M{x},{y} Q{x + dx * 0.4},{y - 10} {x + dx},{y - 20}" for x, y, dx in

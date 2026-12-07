@@ -228,7 +228,7 @@ def jm_sunset():
     """The wedding: two flutes clinking against a big warm sunset over the lawn and the house, string lights."""
     W, H = 520, 560
     b = []
-    sky = ellipse(260, 260, 240, 250)
+    sky = path("M16,130 Q16,70 76,70 L444,70 Q504,70 504,130 L504,344 L16,344 Z")
     house = path("M250,330 L250,282 L300,252 L350,282 L350,330 Z M352,330 L352,296 L420,296 L420,330 Z")
     flutes = []
     for cx, rot in ((214, -12), (306, 12)):
@@ -237,15 +237,15 @@ def jm_sunset():
         stem = stroke(f"M{cx},376 L{cx},496 M{cx - 34},502 Q{cx},488 {cx + 34},502", 7)
         flutes.append((tf, bowl, stem, cx))
     b.append(f'<g reserve="fl">{"".join(G([bw, st], tf) for tf, bw, st, _ in flutes)}</g>')
-    b.append(f'<g reserve="sun">{circle(260, 300, 62)}</g>')
+    b.append(f'<g reserve="sun">{circle(260, 286, 50)}</g>')
     # sunset bands, warm at the horizon, rosy, then lilac above
     b.append(wash("#c9a6d8", [sky], d=0.55, soft=0.55, wob=0.4, extra='keepout="fl" dry="0"'))
-    b.append(wash("#f2a7b4", [path("M0,170 Q260,130 520,170 L520,340 L0,340 Z")], d=0.6, soft=0.6, wob=0.4, extra='keepout="fl,sun" dry="0"'))
-    b.append(wash("#f6b26b", [path("M0,240 Q260,210 520,240 L520,350 L0,350 Z")], d=0.65, soft=0.55, wob=0.4, extra='keepout="fl,sun" dry="0"'))
-    b.append(wash("#f9d77e", [circle(260, 300, 62)], d=0.8, soft=0.3, wob=0.1, extra='keepout="fl" dry="0"'))
+    b.append(wash("#f2a7b4", [path("M16,170 Q260,130 504,170 L504,340 L16,340 Z")], d=0.6, soft=0.6, wob=0.4, extra='keepout="fl,sun" dry="0"'))
+    b.append(wash("#f6b26b", [path("M16,236 Q260,206 504,236 L504,350 L16,350 Z")], d=0.65, soft=0.55, wob=0.4, extra='keepout="fl,sun" dry="0"'))
+    b.append(wash("#f9d77e", [circle(260, 286, 50)], d=0.85, soft=0.2, wob=0.1, extra='keepout="fl" dry="0"'))
     # rolling lawn and the house on the hill, string lights between two posts
-    lawn = path("M0,340 Q140,310 260,330 Q400,350 520,322 L520,520 Q260,560 0,520 Z")
-    b.append(wash("#7fae6a", [lawn], d=0.7, edge=0.6, soft=0.35, wob=0.4, gran=0.15, extra='keepout="fl" dry="0"'))
+    lawn = path("M16,340 Q140,310 260,330 Q400,350 504,322 L504,470 Q504,520 454,520 L66,520 Q16,520 16,470 Z")
+    b.append(wash("#7fae6a", [lawn], d=0.7, edge=0.6, soft=0.35, wob=0.4, gran=0.15, extra='keepout="fl,sun" dry="0"'))
     b.append(wash("#9a6a6a", [house], d=0.75, edge=1.1, wob=0.15, extra='keepout="fl"'))
     b.append(wash("#f6d36a", [circle(276, 300, 4), circle(300, 296, 4), circle(380, 312, 4), circle(400, 312, 4)], d=0.9, wob=0.02,
                   extra='keepout="fl" dry="0"'))
@@ -280,37 +280,37 @@ def jm_party():
     clouds = [path(f"M{x - 40},{y + 10} Q{x - 46},{y - 14} {x - 20},{y - 14} Q{x - 10},{y - 36} {x + 14},{y - 28} "
                    f"Q{x + 40},{y - 34} {x + 42},{y - 6} Q{x + 56},{y + 10} {x + 36},{y + 14} Z")
               for x, y in ((120, 120), (360, 80), (520, 200), (90, 330), (560, 420), (110, 560))]
-    wall = path("M30,60 Q20,30 60,26 L580,20 Q620,22 618,60 L626,700 Q620,740 580,742 L64,750 Q24,748 26,708 Z")
-    gift_sil = [rrect(150, 520, 470, 760, 6), rrect(196, 380, 420, 516, 6), path("M238,300 L376,300 L376,376 L238,376 Z")]
+    wall = path("M40,90 Q30,40 90,40 Q330,10 570,36 Q616,40 612,96 Q630,400 618,700 Q612,744 566,744 Q330,770 82,750 Q36,744 38,700 Q20,400 40,90 Z")
+    gift_sil = [rrect(150, 520, 470, 760, 6), rrect(196, 380, 420, 516, 6), path("M226,296 L392,296 L392,378 L226,378 Z")]
     b.append(f'<g reserve="cl">{"".join(clouds)}</g>')
     b.append(f'<g reserve="gift">{"".join(gift_sil)}</g>')
-    toys = [path("M258,130 Q280,70 300,130 L306,230 L252,230 Z"), path("M252,200 L226,248 L254,236 Z"),
-            path("M306,200 L332,248 L304,236 Z"), path("M330,246 Q350,210 384,220 Q394,196 410,200 Q426,196 436,222 "
-                                                         "Q470,214 488,246 Q440,262 330,246 Z")]
+    toys = [path("M258,200 Q280,140 300,200 L306,320 L252,320 Z"), path("M252,270 L226,318 L254,306 Z"),
+            path("M306,270 L332,318 L304,306 Z"),
+            path("M330,312 Q326,322 338,326 Q405,342 474,326 Q486,322 482,312 Q474,306 468,312 Q405,326 344,312 Q336,306 330,312 Z"),
+            path("M364,316 Q358,272 380,266 Q400,280 408,266 Q430,272 448,316 Q405,326 364,316 Z")]
     b.append(f'<g reserve="toys">{"".join(toys)}</g>')
-    b.append(wash("#9fd0ee", [wall], d=0.7, edge=0.6, soft=0.35, wob=0.4, extra='keepout="cl,gift,toys" dry="0"'))
+    tk = "M440,560 L590,530 L594,552 A10,10 0 0,0 598,572 L602,594 L452,624 L448,602 A10,10 0 0,0 444,582 Z"
+    b.append(f'<g reserve="tk">{path(tk)}</g>')
+    b.append(wash("#9fd0ee", [wall], d=0.55, edge=0.6, soft=0.35, wob=0.4, extra='keepout="cl,gift,toys,tk" dry="0"'))
     b.append(wash("#d8ecf7", clouds, d=0.25, soft=0.4, wob=0.2, extra='keepout="gift,toys"'))
     # toy rocket (cream and red, round porthole) and a cowboy hat leaning out of the open top box
-    b.append(wash("#f4ecd8", [toys[0]], d=0.7, edge=1.4, wob=0.1))
-    b.append(wash("#d9534f", [toys[1], toys[2], path("M268,108 Q280,70 292,108 Z")], d=0.85, wob=0.05))
-    b.append(wash("#7fb6d9", [circle(279, 160, 10)], d=0.8, wob=0.05))
-    b.append(ink("#b98a5a", [path("M279,170 L279,170")], d=0.1, w=1, wob=0))
-    b.append(wash("#a8703a", [toys[3]], d=0.85, edge=1.1, wob=0.15))
-    b.append(ink("#7a4a1e", [path("M384,222 Q410,232 436,222")], d=0.8, w=4, wob=0.1))
+    b.append(wash("#f4ecd8", [toys[0]], d=0.7, edge=1.4, wob=0.1, extra='keepout="gift"'))
+    b.append(wash("#d9534f", [toys[1], toys[2], path("M268,178 Q280,140 292,178 Z")], d=0.85, wob=0.05, extra='keepout="gift"'))
+    b.append(wash("#7fb6d9", [circle(279, 230, 10)], d=0.8, wob=0.05))
+    b.append(wash("#a8703a", [toys[3], toys[4]], d=0.85, edge=1.1, wob=0.12))
+    b.append(wash("#5a3a22", [path("M366,306 Q405,316 446,306 L448,316 Q405,326 364,316 Z")], d=0.85, wob=0.05))
     # presents (bottom two closed, top one open with its lid tipped against the side)
     boxes = [(150, 520, 470, 760, "#7fbdb4", "#e9708a"), (196, 380, 420, 516, "#f2a7c3", "#f2c14e"),
-             (238, 300, 376, 376, "#f6d58a", "#8e7cc3")]
-    for x0, y0, x1, y1, cb, cr in boxes:
+             (226, 296, 392, 378, "#f6d58a", "#8e7cc3")]
+    for i, (x0, y0, x1, y1, cb, cr) in enumerate(boxes):
         mx, my = (x0 + x1) / 2, (y0 + y1) / 2
         rib = [path(f"M{mx - 12},{y0} L{mx + 12},{y0} L{mx + 12},{y1} L{mx - 12},{y1} Z"),
                path(f"M{x0},{my - 10} L{x1},{my - 10} L{x1},{my + 10} L{x0},{my + 10} Z")]
-        b.append(reserve(rib))
-        b.append(wash(cb, [rrect(x0, y0, x1, y1, 6)], d=0.8, edge=1.1, wob=0.2, extra='keepout="1"'))
-        b.append(wash(cr, rib, d=0.82, edge=1.1, wob=0.15))
-    b.append(wash("#eec064", [path("M376,300 L404,318 L398,394 L372,376 Z")], d=0.8, edge=1.1, wob=0.15))
-    b.append(wash("#3a3a42", [path("M238,300 L376,300 L366,312 L248,312 Z")], d=0.35, soft=0.3))
+        b.append(f'<g reserve="rib{i}">{"".join(rib)}</g>')
+        b.append(wash(cb, [rrect(x0, y0, x1, y1, 6)], d=0.8, edge=1.1, wob=0.2, extra=f'keepout="rib{i},toys"'))
+        b.append(wash(cr, rib, d=0.82, edge=1.1, wob=0.15, extra='keepout="toys"'))
+    b.append(wash("#3a3a42", [path("M226,296 L392,296 L382,308 L236,308 Z")], d=0.3, soft=0.3, extra='keepout="toys"'))
     # ticket stub
-    tk = "M440,560 L590,530 L594,552 A10,10 0 0,0 598,572 L602,594 L452,624 L448,602 A10,10 0 0,0 444,582 Z"
     b.append(wash("#f6d58a", [path(tk)], d=0.8, edge=1.3, wob=0.15))
     b.append(f'<g ink="#9a3a3a" d="0.9" wob="0.05" solid="1" transform="rotate(-11 522 578)">{text(522, 594, "5", 44)}</g>')
     b.append(ink("#c58c3a", [path("M474,556 L484,612")], d=0.6, w=2, wob=0.1))

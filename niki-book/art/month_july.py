@@ -371,7 +371,7 @@ def jy_concert():
         b.append(wash(cols[k % 5], [ellipse(x, y + 6, 4.2, 5.6)], d=0.85, wob=0.05))
         b.append(wash("#fff0b0", [circle(x, y + 6, 11)], d=0.18, soft=0.7))
     # the lawn, sloping down toward us, edges fading into the page
-    lawn = path("M-10,276 Q150,262 292,276 Q300,330 284,400 Q296,470 262,530 Q200,580 120,566 Q40,560 -10,580 Z")
+    lawn = path("M-10,276 Q150,262 292,276 Q304,320 280,368 Q256,420 276,470 Q290,530 226,556 Q150,584 80,562 Q30,556 -10,578 Z")
     b.append(wash("#a9cf8a", [lawn], d=0.5, soft=0.35, wob=0.6, gran=0.2, extra='dry="0"'))
     b.append(wash("#7fb36a", [path("M-10,300 Q150,288 290,300 Q294,316 288,330 Q150,316 -10,330 Z")], d=0.3, soft=0.6))
     tufts = []
@@ -461,14 +461,14 @@ def jy_napa():
     def cup_d(x, y):
         return f"M{x - 13},{y - 18} Q{x - 14},{y + 4} {x},{y + 8} Q{x + 14},{y + 4} {x + 13},{y - 18} Z"
     b.append('<g reserve="glass">' + "".join(path(cup_d(x, y), rot_(x, y, r)) for x, y, r in gl) + '</g>')
-    sky = blob(150, 110, 175, 120, seed=11, amp=0.08)
+    sky = blob(170, 110, 150, 112, seed=11, amp=0.08)
     b.append(wash("#f8d9a8", [sky], d=0.55, soft=0.6, wob=0.5, extra='dry="0"'))
-    b.append(wash("#f2a6a0", [path("M-20,60 Q150,30 320,60 L320,140 Q150,120 -20,140 Z")], d=0.3, soft=0.7, extra='dry="0"'))
+    b.append(wash("#f2a6a0", [blob(190, 96, 120, 40, seed=12, amp=0.1)], d=0.3, soft=0.7, extra='dry="0"'))
     b.append(wash("#f2b84b", [circle(206, 150, 30)], d=0.7, soft=0.15, wob=0.1))
     # far hills, vineyard hill with rows, cypresses
-    far = path("M10,176 Q14,150 60,138 Q100,132 130,150 Q200,170 250,140 Q290,120 310,132 L310,210 L20,210 Q4,196 10,176 Z")
+    far = path("M40,180 Q50,150 84,142 Q110,138 136,152 Q200,170 250,140 Q290,120 310,132 L310,210 L56,212 Q30,204 40,180 Z")
     b.append(wash("#b6a6cf", [far], d=0.6, edge=0.8, wob=0.3, gran=0.15))
-    mid = path("M0,214 Q10,180 80,162 Q120,158 170,176 Q250,192 310,170 L310,262 L14,262 Q-4,240 0,214 Z")
+    mid = path("M14,226 Q22,186 80,166 Q120,158 170,176 Q250,192 310,170 L310,262 L34,264 Q8,250 14,226 Z")
     b.append(wash("#a9c97a", [mid], d=0.7, edge=0.8, wob=0.3, gran=0.2))
     rows = []
     for k in range(7):
@@ -477,15 +477,16 @@ def jy_napa():
         pl = qcurve(pts, steps=20)
         for i in range(0, len(pl), 3):
             x, y = pl[i]
-            if x > 14 + (6 - k) * 4:
-                rows.append(circle(x + rnd.uniform(-1, 1), y + rnd.uniform(-1.5, 1.5), 1.4 + k * 0.28))
-    b.append(wash("#5f8f3e", rows, d=0.75, wob=0.1, extra='dry="0"'))
-    for x, y, h in ((44, 172, 46), (58, 176, 34), (262, 166, 50)):
+            if x > 40 + (6 - k) * 4 - k * 3 and i % 2 == 0:
+                hgt = 3 + k * 0.7
+                rows.append(f"M{x:.1f},{y + hgt / 2:.1f} l{rnd.uniform(-0.6, 0.6):.1f},{-hgt:.1f}")
+    b.append(ink("#5f8f3e", [path(" ".join(rows))], d=0.7, w=2.6, wob=0.15))
+    for x, y, h in ((70, 168, 46), (84, 172, 34), (262, 166, 50)):
         b.append(wash("#3f6b3a", [path(f"M{x},{y - h} Q{x + 8},{y - h * 0.5} {x + 7},{y} L{x - 7},{y} Q{x - 8},{y - h * 0.5} {x},{y - h} Z")],
                       d=0.85, wob=0.1))
     # the terrace: stone ledge, a little round table, two glasses of red clinking
-    b.append(wash("#d9c4a2", [path("M14,262 L310,262 L310,282 L8,282 Q2,272 14,262 Z")], d=0.75, wob=0.15, gran=0.35))
-    b.append(ink("#b39a76", [path("M30,264 L30,280 M90,264 L90,280 M160,264 L160,280 M230,264 L230,280 M280,264 L280,280")], d=0.5, w=1.6))
+    b.append(wash("#d9c4a2", [path("M44,262 L310,262 L310,282 L36,282 Q28,272 44,262 Z")], d=0.75, wob=0.15, gran=0.35))
+    b.append(ink("#b39a76", [path("M60,264 L60,280 M90,264 L90,280 M160,264 L160,280 M230,264 L230,280 M280,264 L280,280")], d=0.5, w=1.6))
     b.append(wash("#e9dcc6", [blob(150, 316, 150, 40, seed=4, amp=0.1)], d=0.35, soft=0.6))
     b.append(wash("#5a4a3a", [path("M135,310 L141,310 L141,350 L135,350 Z"), ellipse(138, 352, 22, 5)], d=0.8, wob=0.05))
     b.append(wash("#f1e6d2", [ellipse(138, 298, 66, 15)], d=0.85, wob=0.08, edge=1.3))
@@ -501,7 +502,7 @@ def jy_napa():
     b.append(ink(GOLD, [path("M137,226 l0,-10 M128,229 l-6,-7 M146,229 l6,-7")], d=0.85, w=2.2))
     b.append(wash("#e8c98a", [ellipse(176, 292, 14, 5), ellipse(98, 294, 10, 4)], d=0.7, wob=0.1))
     # string lights swagging across the top
-    sw = qcurve([(-6, 24), (50, 62), (110, 40), (170, 70), (240, 42), (306, 66)], steps=18)
+    sw = qcurve([(30, 30), (70, 62), (120, 42), (176, 70), (240, 42), (306, 66)], steps=18)
     b.append(ink("#5a4a3a", [path("M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in sw))], d=0.6, w=1.4, wob=0.2))
     for i in range(3, len(sw) - 1, 7):
         x, y = sw[i]

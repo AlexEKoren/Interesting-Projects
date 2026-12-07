@@ -185,8 +185,8 @@ def ag_hamptons():
                   " ".join(f"Q{(edge[i][0] + edge[i - 1][0]) / 2},{max(edge[i][1], edge[i - 1][1]) + 10} {edge[i - 1][0]},{edge[i - 1][1]}"
                            for i in range(len(edge) - 1, 0, -1)) + " Z")
     b.append(f'<g reserve="stripes">{stripes}</g>')
-    b.append(wash("#7fb3cf", [blob(150, 136, 140, 26, seed=6, amp=0.1)], d=0.4, soft=0.5, wob=0.5))
-    b.append(ink("#4f8fb4", [path("M40,134 q14,-7 28,0 M200,130 q14,-7 28,0 M100,142 q12,-6 24,0 M240,142 q10,-6 20,0")], d=0.5, w=2.2))
+    b.append(wash("#7fb3cf", [blob(150, 150, 146, 22, seed=6, amp=0.1)], d=0.4, soft=0.5, wob=0.5))
+    b.append(ink("#4f8fb4", [path("M40,148 q14,-7 28,0 M200,144 q14,-7 28,0 M100,156 q12,-6 24,0 M240,156 q10,-6 20,0")], d=0.5, w=2.2))
     b.append(wash("#ecd29e", [blob(150, 206, 156, 54, seed=7, amp=0.08)], d=0.6, soft=0.35, wob=0.5, gran=0.25))
     b.append(wash("#9aa3b8", [ellipse(140, 226, 70, 10)], d=0.25, soft=0.5))
     b.append(ink("#8a6a4a", [path("M136,48 L150,236")], d=0.85, w=3.6, wob=0.05))

@@ -1,5 +1,6 @@
-"""July spread: fireworks around the title, a river winding down the margin with inner tubes, a big lavender
-bouquet spilling in from the corner, a film strip unspooling from a reel along the bottom of the right page.
+"""July spread: a James Taylor lawn concert (with a fizzled firework) in the left margin, fireworks by the title, lavender
+by the lavender-picking day, friends tubing on the Delaware, a big Napa terrace at sunset, and a film strip unspooling
+from a reel along the bottom of the right page.
 
 usage (from niki-book/): python3 art/month_july.py && python3 tools/month_july.py && node tools/render.js pages/july.html out/july
 """
@@ -12,24 +13,24 @@ from build_months import build_variant  # noqa: E402
 M = lambda src, page, x, y, w, rot=0, z="over", **kw: dict(src=src, page=page, x=x, y=y, w=w, rot=rot, z=z, **kw)
 
 LEFT = [
-    M("jy_lavender", "L", -96, -140, 330, 140, "under"),                 # bouquet spilling in from the top corner
+    M("sb:jy_concert", "L", 0, 18, 296, 0, "under",                       # James Taylor on the lawn, by July 3/4
+      cap="fizzle…", cx=232, cy=112, cr=-8),
     M("jy_fireworks", "L", 440, 4, 300, 0, "under"),                       # going off beside the title
-    M("../art/png/sb_jy_river.png", "L", 0, 300, 290, 0, "under"),         # the Delaware, winding down the margin
-    M("motif_jul_1", "L", 244, 300, 46, -12),                              # a sparkler by July 3/4
-    M("motif_jul_1", "L", 262, 470, 30, 18),
-    M("motif_jul_2", "L", 268, 640, 26, -8),
+    M("jy_lavender", "L", -64, 640, 280, 16, "under",                      # picking lavender, by July 11
+      cap="picking lavender", cx=170, cy=632, cr=-6),
+    M("motif_jul_2", "L", 262, 760, 24, -8),
 ]
 RIGHT = [
     M("jy_burst_small", "R", 600, 6, 150, 0, "under"),
-    M("jy_trail", "R", 548, 132, 190, -4, "under"),                       # long run tomorrow
-    M("jan_sneakers", "R", 676, 104, 62, -8, cap="long run!", cx=612, cy=196, cr=-4),
-    M("jul_wine", "R", 552, 258, 200, 4, "under"),                         # Napa terrace
-    M("../art/png/sb_jy_film.png", "R", 0, 470, 768, 0, "under",          # reel + film unspooling
-      cap="70mm!", cx=560, cy=700, cr=-8),
-    M("jul_burrito", "R", 548, 832, 82, -6, cap="legendary!", cx=536, cy=800, cr=-6),
-    M("motif_jul_3", "R", 676, 446, 30, 14),
-    M("motif_jul_2", "R", 530, 230, 22, 10),
-    M("motif_jul_1", "R", 548, 420, 34, -20),
+    M("jy_trail", "R", 452, 104, 176, -4, "under"),                       # long run tomorrow
+    M("jan_sneakers", "R", 622, 86, 56, -8, cap="long run!", cx=520, cy=96, cr=-4),
+    M("sb:jy_tubing", "R", 540, 184, 232, 0, "under",                     # tubing on the Delaware, by July 26
+      cap="delaware!", cx=600, cy=184, cr=-6),
+    M("sb:jy_napa", "R", 528, 322, 250, 0, "under",                       # a night in Napa, by July 28-30
+      cap="napa nights", cx=560, cy=596, cr=-6),
+    M("../art/png/sb_jy_film.png", "R", 0, 470, 768, 0, "under",          # reel + film unspooling, by July 31
+      cap="70mm!", cx=506, cy=720, cr=-8),
+    M("jul_burrito", "R", 548, 832, 82, -6, cap="legendary!", cx=536, cy=804, cr=-6),
 ]
 
 if __name__ == "__main__":
