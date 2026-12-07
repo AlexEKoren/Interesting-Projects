@@ -15,6 +15,7 @@ from storybook import *  # noqa: F401,F403
 from storybook import HERE, stroke, wash, ink, path, ellipse, circle, svg, watercolor, text
 from months_c import heart, sparkle  # noqa: E402
 from concept_b import trail  # noqa: E402
+from months_b import G, rrect, reserve, shadow  # noqa: E402
 
 PAPER = ["#f2a7c3", "#f2d06b", "#c3a6e0", "#9fd9c0", "#f08a7a", "#9cc3e8"]
 
@@ -165,6 +166,128 @@ def mm_run():
     return trail(RUN, color="#9a7864").replace('stroke-width="4.5"', 'stroke-width="5.5"')
 
 
+CARD, CARD_D, TAPE = "#d7a46a", "#b98450", "#efe0b8"
+
+
+def _box_shapes(x0, y0, x1, y1, flaps):
+    sh = [rrect(x0, y0, x1, y1, 4), path(f"M{x0},{y0} L{x0 + 22},{y0 - 20} L{x1 + 22},{y0 - 20} L{x1},{y0} Z"),
+          path(f"M{x1},{y0} L{x1 + 22},{y0 - 20} L{x1 + 22},{y1 - 20} L{x1},{y1} Z")]
+    if flaps:
+        sh += [path(f"M{x0},{y0} L{x0 - 26},{y0 - 46} L{x0 + 40},{y0 - 52} L{x0 + 22},{y0 - 20} Z"),
+               path(f"M{x1 + 22},{y0 - 20} L{x1 + 50},{y0 - 64} L{x1 - 10},{y0 - 62} L{x1 - 30},{y0 - 20} Z")]
+    return sh
+
+
+def _box(b, x0, y0, x1, y1, label=None, rot=0, flaps=False, lsize=26, keep=""):
+    """A taped cardboard box (front face + a sliver of top), optionally with open flaps and a marker label.
+    keep: names of reserves (things in front) this box must not paint over."""
+    tf = f"rotate({rot} {(x0 + x1) / 2} {y1})"
+    ko = f'keepout="{keep}"' if keep else ""
+    top = path(f"M{x0},{y0} L{x0 + 22},{y0 - 20} L{x1 + 22},{y0 - 20} L{x1},{y0} Z")
+    side = path(f"M{x1},{y0} L{x1 + 22},{y0 - 20} L{x1 + 22},{y1 - 20} L{x1},{y1} Z")
+    b.append(wash(CARD, [G([rrect(x0, y0, x1, y1, 4)], tf)], d=0.78, edge=1.1, wob=0.2, gran=0.25, extra=ko))
+    b.append(wash(CARD_D, [G([side], tf)], d=0.8, edge=1.1, wob=0.2, extra=ko))
+    b.append(wash("#e4b882", [G([top], tf)], d=0.75, edge=1.1, wob=0.2, extra=ko))
+    mx = (x0 + x1) / 2
+    b.append(wash(TAPE, [G([path(f"M{mx - 9},{y0} L{mx + 9},{y0} L{mx + 9},{y0 + 34} L{mx - 9},{y0 + 34} Z"),
+                            path(f"M{mx + 2},{y0} L{mx + 31},{y0 - 20} L{mx + 49},{y0 - 20} L{mx + 20},{y0} Z")], tf)],
+                    d=0.7, wob=0.1, extra=ko))
+    if flaps:
+        b.append(wash("#e4b882", [G(_box_shapes(x0, y0, x1, y1, True)[3:], tf)], d=0.75, edge=1.2, wob=0.2, extra=ko))
+    if label:
+        b.append(f'<g ink="#4a3a30" d="0.9" wob="0.05" solid="1" transform="{tf}">'
+                 f'{text(mx, (y0 + y1) / 2 + lsize * 0.45, label, lsize)}</g>')
+    b.append(ink("#9a6a3a", [G([path(f"M{x0 + 6},{y1 - 10} L{x1 - 6},{y1 - 10}")], tf)], d=0.3, w=2, wob=0.3))
+
+
+def mm_boxes():
+    """Moving day: a wobbly stack of taped boxes with a lamp and a plant poking out, keys on a ribbon."""
+    W, H = 520, 760
+    b = [shadow(250, 732, 230, 16)]
+    boxes = {  # name: (x0, y0, x1, y1, label, rot, flaps, lsize)
+        "bx_k": (40, 560, 420, 720, "KITCHEN", 0, False, 34),
+        "bx_b": (70, 446, 360, 540, "BOOKS", -2, False, 30),
+        "bx_f": (214, 336, 414, 428, "fragile!", 3, True, 28),
+        "bx_s": (92, 350, 196, 428, None, -4, False, 26),
+    }
+    order = ["bx_s", "bx_f", "bx_b", "bx_k"]  # front-most first
+    keys = [circle(140, 640, 14), path("M132,650 L124,700 L134,702 L136,690 L146,690 L146,682 L138,682 L142,652 Z"),
+            path("M120,562 Q108,600 128,628 L134,624 Q118,600 128,566 Z")]
+    b.append(f'<g reserve="keys">{"".join(keys)}</g>')
+    pot = path("M118,300 L182,300 L174,350 L126,350 Z")
+    b.append(f'<g reserve="pot">{pot}</g>')
+    for name in order:
+        x0, y0, x1, y1, *_r = boxes[name]
+        rot, fl = _r[1], _r[2]
+        b.append(f'<g reserve="{name}">{G(_box_shapes(x0, y0, x1, y1, fl), f"rotate({rot} {(x0 + x1) / 2} {y1})")}</g>')
+    # floor lamp poking out of the open 'fragile' box
+    b.append(wash("#5a4a42", [stroke("M312,330 L336,140", 7)], d=0.85, wob=0.1, extra='keepout="bx_f" dry="0"'))
+    b.append(wash("#f6d58a", [path("M292,146 L380,146 L362,78 L310,78 Z")], d=0.8, edge=1.2, wob=0.2))
+    b.append(wash("#fbeec4", [ellipse(336, 150, 46, 8)], d=0.5, soft=0.2))
+    for i, name in enumerate(order):
+        x0, y0, x1, y1, label, rot, fl, ls = boxes[name]
+        keep = ",".join(order[:i] + (["keys"] if name == "bx_k" else []) + (["pot"] if name in ("bx_s",) else []))
+        _box(b, x0, y0, x1, y1, label, rot=rot, flaps=fl, lsize=ls, keep=keep)
+    # a monstera in a pot on top of the small box
+    for a, l in ((-70, 70), (-30, 86), (10, 80), (50, 66), (-110, 56)):
+        r = math.radians(a - 90)
+        x2, y2 = 150 + l * math.cos(r), 300 + l * math.sin(r)
+        b.append(wash("#5f9e5a", [path(f"M150,302 Q{(150 + x2) / 2 - 18},{(302 + y2) / 2} {x2},{y2} "
+                                       f"Q{(150 + x2) / 2 + 18},{(302 + y2) / 2 + 6} 150,302 Z")], d=0.75, edge=1.1, wob=0.3,
+                       extra='keepout="pot"'))
+    b.append(wash("#d77a5a", [pot], d=0.8, edge=1.1, wob=0.2))
+    # a rolled rug leaning on the side
+    b.append(wash("#c97a8a", [path("M434,720 L484,720 L476,470 Q458,452 440,470 Z")], d=0.75, edge=1.1, wob=0.2,
+                  extra='keepout="bx_k"'))
+    b.append(ink("#a35a6a", [path("M440,540 L478,536 M441,620 L480,616")], d=0.5, w=2.5, wob=0.2))
+    b.append(wash("#f2c4cf", [ellipse(458, 466, 18, 9)], d=0.7, wob=0.1))
+    b.append(ink("#a35a6a", [path("M458,466 m-9,0 a9,4.5 0 1,0 18,0 a6,3 0 1,0 -12,0")], d=0.6, w=2, wob=0.1))
+    # house keys hanging off the KITCHEN box on a pink ribbon
+    b.append(wash("#e46a8a", [keys[2]], d=0.85, wob=0.1))
+    b.append(ink("#8a93a0", [circle(140, 640, 12, extra='fill="none" stroke="#000" stroke-width="4"')], d=0.9, w=4, wob=0.1))
+    b.append(wash("#d9b24a", [keys[1]], d=0.9, wob=0.1))
+    b.append(wash("#e05a6a", [heart(100, 652, 13)], d=0.8, wob=0.1))
+    return svg(W, H, "".join(b))
+
+
+def mm_flipgrill():
+    """A steel flip-top grill on a cart: rectangular firebox, lid hinged up and open, with chicken on the grate."""
+    W, H = 520, 470
+    b = [shadow(250, 448, 200, 13)]
+    # cart legs, shelf and wheels
+    b.append(ink("#6a6e78", [path("M110,262 L110,436 M370,262 L370,436 M110,360 L370,360")], d=0.85, w=7, wob=0.1))
+    b.append(wash("#8c929c", [rrect(112, 354, 368, 368, 3)], d=0.7, wob=0.1))
+    b.append(wash("#3a3a42", [circle(110, 438, 13), circle(370, 438, 13)], d=0.9, wob=0.05))
+    # open lid hinged at the back, tilted up
+    b.append(wash("#c7ccd4", [path("M96,170 L384,170 L360,56 L120,56 Z")], d=0.75, edge=1.3, wob=0.15, gran=0.1))
+    b.append(wash("#8a909a", [path("M110,164 L370,164 L352,76 L128,76 Z")], d=0.45, soft=0.3))
+    b.append(ink("#ffffff", [path("M134,72 L190,72")], d=0.7, w=4, wob=0.1))
+    b.append(ink("#4a4e58", [path("M210,50 L270,50")], d=0.9, w=8, wob=0.05))
+    # side shelf
+    b.append(wash("#b0b6c0", [path("M384,196 L470,196 L470,210 L384,210 Z")], d=0.8, wob=0.1))
+    b.append(ink("#6a6e78", [path("M466,210 L440,262")], d=0.8, w=4, wob=0.1))
+    # firebox
+    b.append(wash("#d9dde3", [rrect(90, 180, 390, 268, 6)], d=0.72, edge=1.3, wob=0.15, gran=0.1))
+    b.append(wash("#9aa0aa", [path("M90,250 L390,250 L390,268 L90,268 Z")], d=0.6, wob=0.1))
+    b.append(ink("#ffffff", [path("M104,196 L160,196")], d=0.7, w=4, wob=0.1))
+    for kx in (180, 240, 300):
+        b.append(wash("#3a3a42", [circle(kx, 226, 9)], d=0.9, wob=0.05))
+    # grate top and pesto chicken
+    b.append(ink("#3a3a42", [path("M100,176 L380,176")], d=0.9, w=5, wob=0.05))
+    for x0 in (128, 206, 288):
+        b.append(wash("#c98a46", [ellipse(x0 + 30, 160, 34, 13)], d=0.8, edge=1.1, wob=0.25))
+        b.append(wash("#5f9e4a", [ellipse(x0 + 30, 156, 18, 6)], d=0.75, wob=0.2))
+        b.append(ink("#7a4a1e", [path(f"M{x0 + 12},{164} L{x0 + 46},{150} M{x0 + 22},{168} L{x0 + 54},{156}")], d=0.6, w=2.5, wob=0.1))
+    b.append(ink("#a9a3b0", [path("M180,130 Q166,106 184,88 Q200,70 186,48 M286,126 Q274,100 292,80 Q308,62 294,38")],
+                 d=0.4, w=4, wob=0.5))
+    # salad bowl on the side shelf
+    b.append(wash("#6fae5a", [circle(412, 182, 16), circle(436, 178, 18), circle(456, 184, 14), circle(426, 170, 12)],
+                  d=0.7, edge=1.1, wob=0.3))
+    b.append(wash("#e04a3c", [circle(420, 180, 6), circle(448, 176, 6)], d=0.85, wob=0.1))
+    b.append(wash("#b8c8d8", [path("M396,188 L474,188 Q474,226 435,226 Q396,226 396,188 Z")], d=0.65, edge=1.2, wob=0.2))
+    return svg(W, H, "".join(b))
+
+
 PIECES = {
     "mm_guitar": (mm_guitar, 1600, True),
     "mm_jar": (mm_jar, 1200, True),
@@ -175,6 +298,8 @@ PIECES = {
     "mm_cloud": (mm_cloud, 500, True),
     "mm_ladytrail": (mm_ladytrail, 1536, False),
     "mm_run": (mm_run, 1536, False),
+    "mm_boxes": (mm_boxes, 1100, True),
+    "mm_flipgrill": (mm_flipgrill, 1000, True),
 }
 
 if __name__ == "__main__":

@@ -89,10 +89,10 @@ def bunting():
             if ch.strip():
                 cx, cy = rot([(0, 26)], x, y, a)[0]
                 letters.append(f'<g transform="rotate({a:.1f} {cx:.1f} {cy:.1f})">'
-                               f'{text(cx, cy + 12, ch, 40, family="Caveat", weight="bold")}</g>')
-    b.insert(0, f'<g reserve="letters">{"".join(letters)}</g>')
+                               f'{text(cx, cy + 13, ch, 42, family="Caveat", weight="bold")}</g>')
     for c, f in flags:
-        b.append(wash(c, [f], d=0.62, edge=0.7, wob=0.18, gran=0.08, extra='keepout="letters" dry="0"'))
+        b.append(wash(c, [f], d=0.5, edge=0.7, wob=0.18, gran=0.08, extra='dry="0"'))
+    b.append(wash("#5a3a4a", letters, d=0.82, wob=0.02, edge=0.3, extra='dry="0"'))
     b.append(ink("#7a5a44", cords, d=0.75, w=2.4, wob=0.15))
     b.append(ink("#7a5a44", ties, d=0.6, w=1.6, wob=0.1))
     return svg(W, H, "".join(b))
@@ -190,6 +190,140 @@ def run_trail():
                   (470, 890), (520, 870)])
 
 
+def spooky_tower():
+    """Blood on the Clocktower: a crooked slate tower under a full moon, clock near midnight, bats, a raven, fog."""
+    W, H = 300, 560
+    b = []
+    tx = 150
+    body = path(f"M{tx - 46},200 L{tx + 46},204 L{tx + 54},470 L{tx - 56},468 Z")
+    belfry = path(f"M{tx - 54},176 L{tx + 54},180 L{tx + 50},208 L{tx - 50},204 Z")
+    spire = path(f"M{tx - 58},180 Q{tx - 30},134 {tx - 16},96 Q{tx - 4},60 {tx + 22},44 Q{tx + 34},38 {tx + 32},52 "
+                 f"Q{tx + 14},74 {tx + 18},112 Q{tx + 28},150 {tx + 60},182 Z")
+    clock = circle(tx, 262, 30)
+    wins = [rrect(tx - 30, 330, tx - 12, 356, 8), rrect(tx + 12, 332, tx + 30, 358, 8),
+            rrect(tx - 10, 386, tx + 10, 414, 9), rrect(tx - 34, 186, tx - 22, 200, 5), rrect(tx + 22, 188, tx + 34, 202, 5)]
+    door = path(f"M{tx - 16},470 L{tx - 16},440 Q{tx},420 {tx + 16},440 L{tx + 16},470 Z")
+    b.append(f'<g reserve="clock">{clock}</g>')
+    b.append(f'<g reserve="win">{"".join(wins)}{door}</g>')
+    # the moon behind, a soft violet night glow around the tower
+    b.append(wash("#cfc6e8", [ellipse(150, 270, 136, 246)], d=0.2, soft=1.0, wob=0.5, extra='dry="0"'))
+    b.append(wash("#f6e7a6", [circle(214, 112, 62)], d=0.7, soft=0.15, wob=0.08, extra='dry="0"'))
+    b.append(wash("#e8d48a", [circle(196, 98, 9), circle(232, 128, 7), circle(222, 92, 5)], d=0.35, wob=0.1))
+    # the tower: slate purple stone, darker spire, a slight lean
+    b.append(wash("#5a5274", [body], d=0.85, edge=1.1, wob=0.18, gran=0.3, extra='keepout="clock,win"'))
+    b.append(wash("#3d3654", [path(f"M{tx + 18},204 L{tx + 46},204 L{tx + 54},470 L{tx + 24},470 Z")], d=0.45, soft=0.3,
+                  extra='keepout="clock,win"'))
+    b.append(wash("#4a4262", [belfry], d=0.85, wob=0.12, extra='keepout="win"'))
+    b.append(wash("#3b2f52", [spire], d=0.9, edge=1.1, wob=0.15, gran=0.2))
+    stones = " ".join(f"M{tx - 44 + (i % 3) * 30 + (j % 2) * 12},{226 + j * 26} l14,0" for j in range(9) for i in range(3)
+                      if not (230 <= 226 + j * 26 <= 296 and i == 1))
+    b.append(ink("#2e2840", [path(stones)], d=0.35, w=2, wob=0.2))
+    # the glowing clock, hands at five to midnight; warm little windows
+    b.append(wash("#fbe6a0", [clock], d=0.75, wob=0.03, extra='dry="0"'))
+    b.append(wash("#f2c45a", [circle(tx, 262, 30)], d=0.25, soft=0.4))
+    ticks = " ".join(f"M{tx + 24 * math.sin(math.radians(a)):.1f},{262 - 24 * math.cos(math.radians(a)):.1f} "
+                     f"L{tx + 27 * math.sin(math.radians(a)):.1f},{262 - 27 * math.cos(math.radians(a)):.1f}" for a in range(0, 360, 30))
+    b.append(ink("#3b2f52", [path(ticks)], d=0.8, w=2.2, wob=0.05))
+    b.append(ink("#3b2f52", [path(f"M{tx},262 L{tx - 3},242 M{tx},262 L{tx - 6},244")], d=0.95, w=3, wob=0.02))
+    b.append(ink("#3b2f52", [ellipse(tx, 262, 31, 31, extra='fill="none" stroke="#000" stroke-width="3"')], d=0.7, w=2, wob=0.05))
+    b.append(wash("#f6c95a", wins, d=0.8, wob=0.05, extra='dry="0"'))
+    b.append(wash("#e89a3a", [door], d=0.6, wob=0.05))
+    # weathervane flag on the crooked tip and a raven on the belfry ledge
+    b.append(ink("#2e2840", [path(f"M{tx + 30},44 L{tx + 34},16")], d=0.9, w=2.4, wob=0.05))
+    b.append(wash("#c0485a", [path(f"M{tx + 34},16 L{tx + 54},22 L{tx + 34},28 Z")], d=0.8, wob=0.05))
+    raven = path(f"M{tx - 74},184 Q{tx - 70},168 {tx - 60},168 Q{tx - 52},166 {tx - 50},172 L{tx - 42},174 L{tx - 50},177 "
+                 f"Q{tx - 52},188 {tx - 62},190 L{tx - 78},196 Z")
+    b.append(wash("#231d30", [raven], d=0.92, wob=0.05))
+    b.append(wash("#f6c95a", [circle(tx - 56, 172, 1.8)], d=1.0, wob=0))
+    # bats
+    def bat(x, y, s):
+        half = lambda k: (f"Q{x + k * 6 * s},{y - 9 * s} {x + k * 16 * s},{y - 7 * s} Q{x + k * 15 * s},{y - 2 * s} {x + k * 19 * s},{y + 2 * s} "
+                          f"Q{x + k * 13 * s},{y - 1 * s} {x + k * 11 * s},{y + 4 * s} Q{x + k * 7 * s},{y} {x + k * 4 * s},{y + 4 * s} "
+                          f"Q{x + k * 2 * s},{y + 2 * s} {x},{y + 3 * s}")
+        body = (f"M{x - 2.4 * s},{y - 3 * s} L{x - 2 * s},{y - 7 * s} L{x - 0.6 * s},{y - 4.6 * s} L{x + 0.6 * s},{y - 4.6 * s} "
+                f"L{x + 2 * s},{y - 7 * s} L{x + 2.4 * s},{y - 3 * s} Q{x + 3 * s},{y + 3 * s} {x},{y + 5 * s} Q{x - 3 * s},{y + 3 * s} {x - 2.4 * s},{y - 3 * s} Z")
+        return path(f"M{x},{y - 3 * s} {half(-1)} Z M{x},{y - 3 * s} {half(1)} Z {body}")
+    b.append(wash("#2e2840", [bat(70, 80, 1.6), bat(250, 40, 1.1), bat(40, 150, 1.0), bat(268, 210, 1.3)], d=0.9, wob=0.08))
+    # ground and a thin wisp of fog curling round the foot
+    b.append(wash("#9a8fbf", [path("M8,470 Q150,440 292,472 Q300,500 260,512 Q150,526 30,510 Q0,494 8,470 Z")], d=0.6, wob=0.3, gran=0.2))
+    b.append(wash("#e9e4f4", [path("M0,452 Q60,430 120,448 Q180,466 230,446 Q270,430 300,446 L300,470 Q250,462 210,476 "
+                                   "Q150,492 100,472 Q50,456 0,476 Z")], d=0.55, soft=0.8, wob=0.5, extra='dry="0"'))
+    b.append(ink("#8a80aa", [path("M20,530 Q80,516 140,532 Q200,546 270,528")], d=0.3, w=5, wob=0.4))
+    b.append(wash("#fff2b0", [sparkle(40, 40, 6), sparkle(110, 20, 4), sparkle(280, 300, 5), sparkle(18, 300, 4)], d=0.6, wob=0.05))
+    return svg(W, H, "".join(b))
+
+
+def fire_island():
+    """Fire Island in the bottom-left corner: the ferry on the bay, dunes, the boardwalk winding into the Sunken
+    Forest's twisted trees, and the black-and-white banded lighthouse."""
+    W, H = 380, 420
+    b = []
+    lx = 300
+    tower = path(f"M{lx - 13},96 L{lx + 13},96 L{lx + 19},262 L{lx - 19},262 Z")
+    lamp = path(f"M{lx - 11},70 L{lx + 11},70 L{lx + 12},96 L{lx - 12},96 Z")
+    ferry = path("M70,196 L170,196 L160,214 L80,214 Z") + path("M92,180 L148,180 L150,196 L90,196 Z")
+    b.append(f'<g reserve="lh">{tower}{lamp}</g>')
+    b.append(f'<g reserve="ferry">{ferry}</g>')
+    # soft sky, the bay, and sand; every edge melts out to the right instead of stopping square
+    b.append(wash(SKY, [path("M0,80 Q90,30 200,52 Q290,66 318,120 Q334,170 310,200 L0,206 Z")], d=0.26, soft=0.9,
+                  extra='keepout="lh" dry="0"'))
+    b.append(wash("#7fb3cf", [path("M0,196 Q120,186 240,192 Q300,194 334,206 Q350,222 320,240 Q200,254 0,250 Z")], d=0.6,
+                  wob=0.5, gran=0.15, extra='keepout="lh,ferry"'))
+    b.append(ink("#f4f8fa", [path("M24,232 q14,-6 28,0 M196,236 q14,-6 28,0 M172,212 q20,4 44,2")], d=0.55, w=2.4, wob=0.2))
+    b.append(wash("#ecd29e", [path("M0,244 Q100,232 200,240 Q300,246 352,266 Q378,300 350,360 Q320,410 260,420 L0,420 Z")],
+                  d=0.6, wob=0.4, gran=0.25, extra='keepout="lh"'))
+    b.append(wash("#d9b97c", [path("M0,300 Q60,262 130,282 Q190,298 230,350 Q250,390 240,420 L0,420 Z")], d=0.4, soft=0.4, wob=0.4))
+    # the ferry
+    b.append(wash("#f4f1ea", [ferry], d=0.25, wob=0.05))
+    b.append(wash("#3a6ea5", [path("M74,202 L166,202 L164,207 L76,207 Z")], d=0.85, wob=0.03))
+    b.append(wash("#3d3a40", [path(f"M{100 + i * 12},185 L{108 + i * 12},185 L{108 + i * 12},192 L{100 + i * 12},192 Z") for i in range(4)],
+                  d=0.7, wob=0.03))
+    b.append(wash("#c0485a", [path("M136,166 L142,166 L142,180 L136,180 Z")], d=0.8, wob=0.03))
+    # the lighthouse: four black bands, black lantern, a warm beam
+    bands = []
+    for i, (y0, y1) in enumerate(((96, 128), (160, 194), (226, 262))):
+        k0, k1 = (y0 - 96) / 166, (y1 - 96) / 166
+        bands.append(path(f"M{lx - 13 - 6 * k0},{y0} L{lx + 13 + 6 * k0},{y0} L{lx + 13 + 6 * k1},{y1} L{lx - 13 - 6 * k1},{y1} Z"))
+    b.append(wash("#f4efe6", [tower], d=0.2, edge=1.4, wob=0.1))
+    b.append(wash("#2f2c34", bands, d=0.85, wob=0.06))
+    b.append(wash("#2f2c34", [lamp, path(f"M{lx - 9},70 Q{lx},54 {lx + 9},70 Z"), path(f"M{lx - 16},96 L{lx + 16},96 L{lx + 16},101 L{lx - 16},101 Z")],
+                  d=0.85, wob=0.05))
+    b.append(wash("#f6e08a", [ellipse(lx, 82, 30, 14)], d=0.35, soft=0.8))
+    b.append(wash("#f6d36a", [path(f"M{lx - 6},76 L{lx + 6},76 L{lx + 6},88 L{lx - 6},88 Z")], d=0.8, wob=0.03))
+    # the Sunken Forest: low twisted holly and sassafras arching over the boardwalk
+    trunks = []
+    canopy = []
+    for cx, cy, s, sd in ((90, 296, 1.05, 1), (160, 280, 0.9, 2), (32, 316, 0.95, 3), (214, 292, 0.72, 4)):
+        trunks.append(f"M{cx - 6 * s},{cy + 70 * s} q{-12 * s},{-22 * s} {2 * s},{-38 * s} q{14 * s},{-16 * s} {-4 * s},{-34 * s} "
+                      f"M{cx - 2 * s},{cy + 28 * s} q{18 * s},{-4 * s} {26 * s},{-30 * s} M{cx - 6 * s},{cy + 12 * s} q{-14 * s},{-4 * s} {-24 * s},{-16 * s}")
+        canopy.append(blob(cx - 50 * s, cy - 36 * s, cx + 50 * s, cy + 8 * s, seed=sd, n=14, jit=0.22))
+    b.append(wash("#5f7d4a", canopy, d=0.75, edge=0.9, wob=0.35, gran=0.25))
+    b.append(wash("#3f5a36", [blob(70, 300, 130, 316, seed=8), blob(140, 288, 186, 300, seed=9)], d=0.45, soft=0.4))
+    b.append(ink("#6a4a34", [path(" ".join(trunks))], d=0.85, w=5.5, wob=0.3))
+    b.append(wash("#c0485a", [circle(70, 296, 3), circle(110, 284, 3), circle(150, 278, 2.6), circle(176, 292, 3), circle(30, 312, 2.6)],
+                  d=0.85, wob=0.05))
+    # boardwalk winding from the corner up through the trees toward the lighthouse
+    planks = []
+    for i in range(18):
+        t = i / 17
+        x = 30 + 230 * t + 26 * math.sin(t * 4)
+        y = 414 - 140 * t
+        w = 36 - 24 * t
+        planks.append(path(f"M{x - w},{y} L{x + w},{y - 2} L{x + w},{y + 6 - 3 * t} L{x - w},{y + 8 - 3 * t} Z"))
+    b.append(wash("#b98a5a", planks, d=0.7, wob=0.12))
+    grass = []
+    rng = random.Random(3)
+    for _ in range(40):
+        x = rng.uniform(190, 340)
+        y = 270 + rng.uniform(-10, 70)
+        h = rng.uniform(18, 40)
+        lean = rng.uniform(-12, 12)
+        grass.append(f"M{x:.0f},{y:.0f} q{lean / 2:.0f},{-h / 2:.0f} {lean:.0f},{-h:.0f}")
+    b.append(ink("#7f9a52", [path(" ".join(grass))], d=0.6, w=2.2, wob=0.3))
+    b.append(ink("#6a7a86", [bird(60, 100, 9), bird(92, 84, 6), bird(220, 70, 7)], d=0.5, w=2, wob=0.2))
+    return svg(W, H, "".join(b))
+
+
 def hires(key, width, mod="months_c"):
     """Render an existing piece without its backdrop at print resolution, cropped tight -> bare/sb_<key>_hi.png."""
     import importlib
@@ -227,6 +361,8 @@ PIECES = {
     "sepm_confetti_l": (lambda: confetti(BOX_L + [(0, 140, 290, 960)], 11, 46), 1920, False),
     "sepm_confetti_r": (lambda: confetti(BOX_R, 23, 40), 1920, False),
     "sepm_beach": (beach_corner, 900, True),
+    "sepm_fireisland": (fire_island, 1200, True),
+    "sepm_tower": (spooky_tower, 900, True),
     "sepm_tuna": (tuna, 400, True),
     "sepm_honey": (honey, 400, True),
     "sepm_trail": (run_trail, 1920, False),

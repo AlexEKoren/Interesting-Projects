@@ -11,7 +11,7 @@ import sys
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from storybook import HERE, stroke, wash, ink, path, ellipse, circle, svg, watercolor  # noqa: E402
+from storybook import HERE, stroke, wash, ink, path, ellipse, circle, svg, watercolor, text  # noqa: E402
 from months_b import G, rrect, reserve, shadow  # noqa: E402
 from months_c import heart, sparkle  # noqa: E402
 from concept_b import trail  # noqa: E402
@@ -194,6 +194,130 @@ def jm_flutes():
     return svg(600, 500, "".join(b))
 
 
+def jm_boat():
+    """A strip of water along the bottom of the left page with a little motorboat and its wake (the Caggianos' boat)."""
+    W, H = 768, 150
+    b = []
+    hull = path("M300,84 L470,84 Q462,112 430,118 L326,118 Q306,110 300,84 Z")
+    cabin = path("M346,84 L352,56 L414,56 L428,84 Z")
+    b.append(f'<g reserve="boat">{hull}{cabin}{circle(372, 48, 9)}{circle(398, 48, 9)}{circle(352, 66, 8)}</g>')
+    wake = " ".join(f"M{300 - 40 * i},{106 + 4 * i} q-14,-6 -28,0" for i in range(1, 8))
+    b.append(f'<g reserve="wake">{stroke(wake, 5)}</g>')
+    water = path("M-20,96 Q120,84 260,94 Q420,104 560,92 Q680,84 790,96 L790,170 L-20,170 Z")
+    b.append(wash("#8cc4dc", [water], d=0.7, edge=0.7, soft=0.25, wob=0.4, gran=0.15, extra='keepout="boat,wake" dry="0"'))
+    b.append(wash("#5fa3c4", [path("M-20,124 Q200,114 420,128 Q600,138 790,122 L790,170 L-20,170 Z")], d=0.45, soft=0.5,
+                  extra='keepout="boat,wake" dry="0"'))
+    b.append(ink("#ffffff", [path("M60,112 q12,-5 24,0 M520,116 q12,-5 24,0 M640,104 q10,-4 20,0 M200,130 q12,-5 24,0")],
+                 d=0.8, w=3, wob=0.2))
+    # the boat: white hull with a red stripe, a little windscreen, three passengers waving
+    b.append(wash("#f4f1ea", [hull], d=0.6, edge=1.6, wob=0.1))
+    b.append(wash("#d9534f", [path("M304,94 L466,94 L462,102 L308,102 Z")], d=0.85, wob=0.05))
+    b.append(wash("#cfe4f2", [cabin], d=0.6, edge=1.5, wob=0.1))
+    for (hx, hy, hair, shirt) in ((372, 48, "#6b4630", "#e8a33c"), (398, 48, "#2f2a28", "#6fae5a"), (352, 66, "#c98a55", "#4a90d0")):
+        b.append(wash("#f2c9a8", [circle(hx, hy, 8)], d=0.85, wob=0.05))
+        b.append(wash(hair, [path(f"M{hx - 9},{hy} Q{hx - 9},{hy - 11} {hx},{hy - 11} Q{hx + 9},{hy - 11} {hx + 9},{hy} Q{hx},{hy - 5} {hx - 9},{hy} Z")],
+                      d=0.9, wob=0.05))
+    b.append(ink("#f2c9a8", [path("M406,44 L418,30 M362,42 L354,28")], d=0.85, w=4, wob=0.1))
+    b.append(wash("#e05a6a", [path("M440,84 L440,46 L462,54 L440,62")], d=0.85, wob=0.05))
+    b.append(ink("#8a8a8a", [path("M440,84 L440,46")], d=0.8, w=2, wob=0.05))
+    b.append(ink("#e8f4fa", [path(wake)], d=0.7, w=3, wob=0.3))
+    return svg(W, H, "".join(b))
+
+
+def jm_sunset():
+    """The wedding: two flutes clinking against a big warm sunset over the lawn and the house, string lights."""
+    W, H = 520, 560
+    b = []
+    sky = ellipse(260, 260, 240, 250)
+    house = path("M250,330 L250,282 L300,252 L350,282 L350,330 Z M352,330 L352,296 L420,296 L420,330 Z")
+    flutes = []
+    for cx, rot in ((214, -12), (306, 12)):
+        tf = f"rotate({rot} {cx} 520)"
+        bowl = path(f"M{cx - 30},230 L{cx + 30},230 Q{cx + 32},336 {cx + 5},376 L{cx - 5},376 Q{cx - 32},336 {cx - 30},230 Z")
+        stem = stroke(f"M{cx},376 L{cx},496 M{cx - 34},502 Q{cx},488 {cx + 34},502", 7)
+        flutes.append((tf, bowl, stem, cx))
+    b.append(f'<g reserve="fl">{"".join(G([bw, st], tf) for tf, bw, st, _ in flutes)}</g>')
+    b.append(f'<g reserve="sun">{circle(260, 300, 62)}</g>')
+    # sunset bands, warm at the horizon, rosy, then lilac above
+    b.append(wash("#c9a6d8", [sky], d=0.55, soft=0.55, wob=0.4, extra='keepout="fl" dry="0"'))
+    b.append(wash("#f2a7b4", [path("M0,170 Q260,130 520,170 L520,340 L0,340 Z")], d=0.6, soft=0.6, wob=0.4, extra='keepout="fl,sun" dry="0"'))
+    b.append(wash("#f6b26b", [path("M0,240 Q260,210 520,240 L520,350 L0,350 Z")], d=0.65, soft=0.55, wob=0.4, extra='keepout="fl,sun" dry="0"'))
+    b.append(wash("#f9d77e", [circle(260, 300, 62)], d=0.8, soft=0.3, wob=0.1, extra='keepout="fl" dry="0"'))
+    # rolling lawn and the house on the hill, string lights between two posts
+    lawn = path("M0,340 Q140,310 260,330 Q400,350 520,322 L520,520 Q260,560 0,520 Z")
+    b.append(wash("#7fae6a", [lawn], d=0.7, edge=0.6, soft=0.35, wob=0.4, gran=0.15, extra='keepout="fl" dry="0"'))
+    b.append(wash("#9a6a6a", [house], d=0.75, edge=1.1, wob=0.15, extra='keepout="fl"'))
+    b.append(wash("#f6d36a", [circle(276, 300, 4), circle(300, 296, 4), circle(380, 312, 4), circle(400, 312, 4)], d=0.9, wob=0.02,
+                  extra='keepout="fl" dry="0"'))
+    b.append(ink("#6a5646", [path("M60,380 L60,250 M470,370 L470,240 M60,256 Q265,330 470,246")], d=0.7, w=3, wob=0.2))
+    for i in range(1, 12):
+        t = i / 12
+        x = (1 - t) ** 2 * 60 + 2 * (1 - t) * t * 265 + t * t * 470
+        y = (1 - t) ** 2 * 256 + 2 * (1 - t) * t * 330 + t * t * 246
+        b.append(wash("#fff1a8", [circle(x, y + 7, 6)], d=0.85, soft=0.15, wob=0.02, extra='keepout="fl" dry="0"'))
+    # two tiny dancers on the lawn
+    for dx, c in ((120, "#e8e4f0"), (146, "#3a3a52")):
+        b.append(wash(c, [path(f"M{dx - 8},{420} L{dx},{384} L{dx + 8},{420} Z")], d=0.85, wob=0.05, extra='keepout="fl"'))
+        b.append(wash("#f2c9a8", [circle(dx, 378, 6)], d=0.85, wob=0.05, extra='keepout="fl"'))
+    b.append(wash("#e05a6a", [heart(133, 356, 12)], d=0.85, wob=0.05, extra='keepout="fl"'))
+    # flutes in front
+    for tf, bowl, st, cx in flutes:
+        fizz = path(f"M{cx - 27},268 L{cx + 27},268 Q{cx + 27},334 {cx + 5},370 L{cx - 5},370 Q{cx - 27},334 {cx - 27},268 Z")
+        b.append(wash("#f3d67a", [G([fizz], tf)], d=0.85, edge=1.2, wob=0.1, extra='dry="0"'))
+        b.append(ink("#8fa2b2", [G([bowl], tf)], d=0.85, w=3.2, wob=0.1))
+        b.append(wash("#c8d4de", [G([st], tf)], d=0.85, wob=0.05))
+        b.append(wash("#fffaf0", [G([circle(cx - 8, 340, 3.2), circle(cx + 7, 312, 2.8), circle(cx - 3, 290, 2.4)], tf)],
+                      d=0.95, wob=0.02, extra='dry="0"'))
+    b.append(wash("#f2c14e", [sparkle(260, 200, 20), sparkle(170, 190, 9), sparkle(350, 176, 11)], d=0.9, wob=0.05, extra='dry="0"'))
+    return svg(W, H, "".join(b))
+
+
+def jm_party():
+    """Toy Story 5 + Alex's birthday: a patch of sky-blue cloud wallpaper behind a stack of presents, the top one
+    open with a toy rocket and a cowboy hat poking out, and a movie ticket stub reading 5."""
+    W, H = 640, 820
+    b = []
+    clouds = [path(f"M{x - 40},{y + 10} Q{x - 46},{y - 14} {x - 20},{y - 14} Q{x - 10},{y - 36} {x + 14},{y - 28} "
+                   f"Q{x + 40},{y - 34} {x + 42},{y - 6} Q{x + 56},{y + 10} {x + 36},{y + 14} Z")
+              for x, y in ((120, 120), (360, 80), (520, 200), (90, 330), (560, 420), (110, 560))]
+    wall = path("M30,60 Q20,30 60,26 L580,20 Q620,22 618,60 L626,700 Q620,740 580,742 L64,750 Q24,748 26,708 Z")
+    gift_sil = [rrect(150, 520, 470, 760, 6), rrect(196, 380, 420, 516, 6), path("M238,300 L376,300 L376,376 L238,376 Z")]
+    b.append(f'<g reserve="cl">{"".join(clouds)}</g>')
+    b.append(f'<g reserve="gift">{"".join(gift_sil)}</g>')
+    toys = [path("M258,130 Q280,70 300,130 L306,230 L252,230 Z"), path("M252,200 L226,248 L254,236 Z"),
+            path("M306,200 L332,248 L304,236 Z"), path("M330,246 Q350,210 384,220 Q394,196 410,200 Q426,196 436,222 "
+                                                         "Q470,214 488,246 Q440,262 330,246 Z")]
+    b.append(f'<g reserve="toys">{"".join(toys)}</g>')
+    b.append(wash("#9fd0ee", [wall], d=0.7, edge=0.6, soft=0.35, wob=0.4, extra='keepout="cl,gift,toys" dry="0"'))
+    b.append(wash("#d8ecf7", clouds, d=0.25, soft=0.4, wob=0.2, extra='keepout="gift,toys"'))
+    # toy rocket (cream and red, round porthole) and a cowboy hat leaning out of the open top box
+    b.append(wash("#f4ecd8", [toys[0]], d=0.7, edge=1.4, wob=0.1))
+    b.append(wash("#d9534f", [toys[1], toys[2], path("M268,108 Q280,70 292,108 Z")], d=0.85, wob=0.05))
+    b.append(wash("#7fb6d9", [circle(279, 160, 10)], d=0.8, wob=0.05))
+    b.append(ink("#b98a5a", [path("M279,170 L279,170")], d=0.1, w=1, wob=0))
+    b.append(wash("#a8703a", [toys[3]], d=0.85, edge=1.1, wob=0.15))
+    b.append(ink("#7a4a1e", [path("M384,222 Q410,232 436,222")], d=0.8, w=4, wob=0.1))
+    # presents (bottom two closed, top one open with its lid tipped against the side)
+    boxes = [(150, 520, 470, 760, "#7fbdb4", "#e9708a"), (196, 380, 420, 516, "#f2a7c3", "#f2c14e"),
+             (238, 300, 376, 376, "#f6d58a", "#8e7cc3")]
+    for x0, y0, x1, y1, cb, cr in boxes:
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        rib = [path(f"M{mx - 12},{y0} L{mx + 12},{y0} L{mx + 12},{y1} L{mx - 12},{y1} Z"),
+               path(f"M{x0},{my - 10} L{x1},{my - 10} L{x1},{my + 10} L{x0},{my + 10} Z")]
+        b.append(reserve(rib))
+        b.append(wash(cb, [rrect(x0, y0, x1, y1, 6)], d=0.8, edge=1.1, wob=0.2, extra='keepout="1"'))
+        b.append(wash(cr, rib, d=0.82, edge=1.1, wob=0.15))
+    b.append(wash("#eec064", [path("M376,300 L404,318 L398,394 L372,376 Z")], d=0.8, edge=1.1, wob=0.15))
+    b.append(wash("#3a3a42", [path("M238,300 L376,300 L366,312 L248,312 Z")], d=0.35, soft=0.3))
+    # ticket stub
+    tk = "M440,560 L590,530 L594,552 A10,10 0 0,0 598,572 L602,594 L452,624 L448,602 A10,10 0 0,0 444,582 Z"
+    b.append(wash("#f6d58a", [path(tk)], d=0.8, edge=1.3, wob=0.15))
+    b.append(f'<g ink="#9a3a3a" d="0.9" wob="0.05" solid="1" transform="rotate(-11 522 578)">{text(522, 594, "5", 44)}</g>')
+    b.append(ink("#c58c3a", [path("M474,556 L484,612")], d=0.6, w=2, wob=0.1))
+    b.append(wash("#f2c14e", [sparkle(560, 470, 16), sparkle(92, 460, 12)], d=0.85, wob=0.05, extra='dry="0"'))
+    return svg(W, H, "".join(b))
+
+
 # the long run: from the sneakers along the bottom of the left page, curling up to the froyo
 RUN = [(470, 930), (520, 946), (580, 930), (620, 900), (600, 876), (574, 892), (600, 922), (660, 930), (706, 904),
        (712, 872)]
@@ -213,6 +337,9 @@ PIECES = {
     "jm_gifts": (jm_gifts, 1300, True),
     "jm_flutes": (jm_flutes, 1000, True),
     "jm_run": (jm_run, 1536, False),
+    "jm_boat": (jm_boat, 1920, False),
+    "jm_sunset": (jm_sunset, 1000, True),
+    "jm_party": (jm_party, 1300, True),
 }
 
 if __name__ == "__main__":

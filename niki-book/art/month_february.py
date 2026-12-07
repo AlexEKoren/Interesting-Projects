@@ -15,6 +15,10 @@ from storybook import INKC, SKIN, PONY, BLUSH
 from fill_a import blob, note, heart, snowflake  # noqa: E402
 
 
+def rect(x0, y0, x1, y1):
+    return path(f"M{x0},{y0} L{x1},{y0} L{x1},{y1} L{x0},{y1} Z")
+
+
 def horse(x, y, s, facing=1, body="#4a3328", mane="#f1d79a"):
     """A small side-on horse standing at (x, y) = hooves line; returns (body shapes, mane shapes)."""
     f = facing
@@ -112,7 +116,7 @@ def feb_sky():
         b.append(wash(c, [path(f"M{px - 7},{470} L{px - 6},{452} Q{px},{448} {px + 6},{452} L{px + 7},{470} Z")], d=0.85, wob=0.05))
     b.append(wash("#e05a6a", [heart(140, 420, 0.5)], d=0.8, wob=0.1))
     # horses on the snowfield
-    for hx, hy, s, f, col, mn in ((360, 512, 0.62, 1, "#5a3a28", "#f1d79a"), (436, 518, 0.7, -1, "#8a5a3a", "#3a2618")):
+    for hx, hy, s, f, col, mn in ((412, 512, 0.62, 1, "#5a3a28", "#f1d79a"), (488, 518, 0.7, -1, "#8a5a3a", "#3a2618")):
         bd, mane = horse(hx, hy, s, f, col, mn)
         b.append(wash(col, bd, d=0.8, wob=0.15))
         b.append(wash(mn, mane, d=0.8, wob=0.1))
@@ -131,13 +135,18 @@ def feb_sky():
     b.append(wash("#e05a6a", [heart(640, 436, 0.42)], d=0.8, wob=0.1))
     steam = " ".join(f"M{x},{430} q-10,-14 0,-28 q10,-14 0,-28" for x in (600, 676, 700))
     b.append(ink("#eef3fa", [path(steam)], d=0.7, w=3.2, wob=0.4))
-    # a tiny orange van on the snowy road, headlights on
-    road = path("M300,580 Q330,560 390,550 Q480,540 560,556 Q600,566 620,580 Q460,566 300,580 Z")
-    b.append(wash("#cdd8ea", [road], d=0.3, soft=0.7))
-    b.append(wash("#e07a3a", [path("M486,548 L486,532 Q486,526 492,526 L524,526 Q534,526 538,536 L540,548 Z")], d=0.85, wob=0.1))
-    b.append(wash("#cfe4f2", [path("M494,530 L508,530 L508,538 L494,538 Z"), path("M512,530 L528,530 L532,538 L512,538 Z")], d=0.6, wob=0.05))
-    b.append(wash("#2b2b33", [circle(496, 549, 4), circle(530, 549, 4)], d=0.9, wob=0.05))
-    b.append(wash("#fbe7a8", [path("M540,540 L590,530 L590,556 Z")], d=0.4, soft=0.4))
+    # the orange camper van, parked by the ice cave
+    b.append(wash("#9aa3b8", [ellipse(298, 492, 56, 6)], d=0.35, soft=0.4))
+    b.append(wash("#cdd8ea", [path("M236,500 Q300,488 380,496 Q470,506 560,540 Q470,520 380,508 Q300,500 236,500 Z")], d=0.3, soft=0.7))
+    b.append(f'<g reserve="vanglass">{rect(262, 449, 282, 462)}{rect(288, 449, 308, 462)}'
+             f'{path("M316,448 L326,448 L334,464 L316,464 Z")}{rect(252, 472, 344, 476)}</g>')
+    b.append(wash("#e07a3a", [path("M252,488 L252,452 Q252,442 262,442 L318,442 Q330,442 336,456 L344,470 L344,488 Z")],
+                  d=0.85, wob=0.1, edge=1.2, extra='keepout="vanglass"'))
+    b.append(wash("#cfe4f2", [rect(262, 449, 282, 462), rect(288, 449, 308, 462), path("M316,448 L326,448 L334,464 L316,464 Z")],
+                  d=0.6, wob=0.05))
+    b.append(wash("#2b2b33", [circle(270, 488, 7), circle(326, 488, 7)], d=0.9, wob=0.05))
+    b.append(wash("#c9ccd4", [circle(270, 488, 2.6), circle(326, 488, 2.6)], d=0.8, wob=0.02, extra='dry="0"'))
+    b.append(wash("#fbe7a8", [circle(342, 474, 3)], d=0.8, wob=0.02))
     # falling snow in front
     flakes = [snowflake(x, y, r) for x, y, r in ((300, 380, 6), (720, 470, 7), (40, 520, 6), (560, 420, 5), (250, 500, 4))]
     b.append(ink("#eef3fa", [path(" ".join(flakes))], d=0.6, w=1.8, wob=0.1))

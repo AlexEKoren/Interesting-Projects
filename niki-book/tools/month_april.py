@@ -35,7 +35,7 @@ RIGHT = [
     M("ap_branch", "R", 432, -18, 336, 0, "under"),
     M("ap_wedge", "R", 470, 162, 52, -8),
     M("ap_hop", "R", 560, 232, 150, 0, "under"),
-    M("apr_chess", "R", 612, 330, 100, 0),
+    M("apr_chess", "R", 626, 320, 100, 0),
     M("ap_taco", "R", 596, 472, 70, -6),
     M("ap_train", "R", 0, 600, 820, 0, "under", cap="to cold spring!", cx=360, cy=676, cr=-4),
     M("motif_apr_1", "R", 700, 520, 18, 0), M("motif_apr_1", "R", 540, 560, 14, 0),

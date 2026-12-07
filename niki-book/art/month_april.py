@@ -1,6 +1,6 @@
 """April spread: playing with the page. Two bridges arch over the title, rain drips down the margin into the
 water nightstand, a blossom branch hangs off the top corner, a chess knight hops between entries, a cheese wedge
-peeks out of a line, and the Cold Spring train runs along the bottom and off the edge.
+peeks out of a line, and a little car winds along the Hudson toward Cold Spring.
 
 Spot pieces only; tools/month_april.py places them.  Run from niki-book/:  python3 art/month_april.py [key ...]
 """
@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from storybook import *  # noqa: F401,F403
 from storybook import HERE, stroke, wash, ink, path, ellipse, circle, svg, watercolor
 import storybook
+from fill_a import heart
 
 STONE, STEEL = "#c7a487", "#7f9fc0"
 WATER, WATER_D = "#9ccbe0", "#5f97b8"
@@ -175,10 +176,11 @@ def ap_hop():
         for c in range(2):
             if (r + c) % 2 == 0:
                 sq.append(path(f"M{20 + 54 * c},{16 + 54 * r} l54,0 l0,54 l-54,0 Z"))
-    b.append(wash("#c9b49a", sq, d=0.38, edge=1.3, wob=0.08, gran=0.25))
-    b.append(ink("#b39c84", [path("M20,16 l108,0 l0,162 l-108,0 Z")], d=0.3, w=1.4, wob=0.08))
-    b.append(dotted(ink("#c0603a", [path("M47,43 L47,151 L92,151")], d=0.85, w=4.5, wob=0.03), "0.1 12"))
-    b.append(ink("#c0603a", [path("M86,143 L98,151 L86,159")], d=0.85, w=3, wob=0.03))
+    b.append(wash("#f3ead8", [path("M20,16 l108,0 l0,162 l-108,0 Z")], d=0.35, edge=1.0, wob=0.03, gran=0.0, extra='dry="0"'))
+    b.append(wash("#b59a7c", sq, d=0.42, edge=1.0, wob=0.03, gran=0.0, extra='dry="0"'))
+    b.append(ink("#9a7f64", [path("M20,16 l108,0 l0,162 l-108,0 Z")], d=0.55, w=1.6, wob=0.03))
+    b.append(dotted(ink("#c0603a", [path("M47,43 L47,151 L64,151")], d=0.9, w=4.5, wob=0.03), "0.1 12"))
+    b.append(ink("#c0603a", [path("M60,143 L72,151 L60,159")], d=0.9, w=3, wob=0.03))
     b.append(ink("#c0603a", [circle(47, 43, 7)], d=0.6, w=2.4, wob=0.05))
     return svg(150, 196, "".join(b))
 
@@ -307,9 +309,154 @@ def ap_train():
     return svg(W, 360, "".join(b))
 
 
+# ------------------------------------------------------------------------------------------------ cape cod scene
+def ap_cape():
+    """Cape Cod: a soft sky, a deep-blue sea, a dune island with a red-and-white lighthouse and keeper's cottage, a sailboat."""
+    W, H = 460, 260
+    b = []
+    tower = path("M318,170 L322,74 L342,74 L346,170 Z")
+    lantern = path("M318,74 L346,74 L346,58 L318,58 Z") + path("M314,58 Q332,36 350,58 Z")
+    sails = path("M112,150 L112,64 L152,146 Z") + path("M106,150 L106,82 L74,146 Z")
+    cottage = path("M360,172 L360,150 L384,136 L408,150 L408,172 Z")
+    b.append(f'<g reserve="light">{tower}{lantern}</g>')
+    b.append(f'<g reserve="sails">{sails}</g>')
+    b.append(f'<g reserve="cot">{cottage}</g>')
+    sky = path("M8,176 Q0,50 110,22 Q230,-4 350,14 Q456,32 454,176 Z")
+    b.append(wash("#9cc6e6", [sky], d=0.62, edge=0.7, wob=0.5, gran=0.1, soft=0.3, extra='keepout="light,sails,cot" dry="0"'))
+    b.append(wash("#f6cf9e", [path("M10,176 Q230,120 452,176 L452,150 Q230,100 10,150 Z")], d=0.4, soft=0.7,
+                  extra='keepout="light,sails,cot" dry="0"'))
+    b.append(wash("#ffffff", [path("M60,60 Q70,48 90,52 Q100,40 118,48 Q136,48 134,62 Z")], d=0.0))
+    # sea: deep blue, lighter at the far edge, fading into the paper at the bottom
+    sea = path("M2,160 Q230,150 458,160 L458,226 Q340,252 230,244 Q110,254 2,232 Z")
+    b.append(wash("#3f86bf", [sea], d=0.72, edge=1.0, wob=0.45, gran=0.15, extra='keepout="light,sails,cot" dry="0"'))
+    b.append(wash("#7fb6dc", [path("M2,160 Q230,150 458,160 L458,172 Q230,162 2,172 Z")], d=0.45, soft=0.4))
+    # the dune island
+    dune = path("M232,178 Q262,150 312,160 Q360,146 410,160 Q446,166 452,186 Q420,198 340,198 Q262,198 232,178 Z")
+    b.append(wash("#e9c88a", [dune], d=0.8, edge=1.2, wob=0.3, gran=0.35, extra='keepout="light,cot"'))
+    b.append(wash("#c9a46a", [path("M240,184 Q340,204 448,188 Q420,198 340,200 Q262,200 240,184 Z")], d=0.5, soft=0.3))
+    grass = " ".join(f"M{x},{y} Q{x + dx * 0.4},{y - 10} {x + dx},{y - 20}" for x, y, dx in
+                     ((250, 172, -4), (258, 168, 4), (270, 164, -2), (292, 162, 5), (300, 162, -4), (420, 166, 4),
+                      (432, 170, -5), (440, 174, 3), (354, 160, -3)))
+    b.append(ink("#5f8f44", [path(grass)], d=0.8, w=2, wob=0.2))
+    # lighthouse: red top half, white bottom, dark lantern; crisp outline
+    b.append(wash("#d23f32", [path("M320,120 L322,74 L342,74 L344,120 Z")], d=0.85, edge=1.2, wob=0.06))
+    b.append(wash("#dfe4ea", [path("M336,170 L340,74 L342,74 L346,170 Z")], d=0.5, soft=0.3))
+    b.append(wash("#fbe8a0", [path("M320,72 L344,72 L344,60 L320,60 Z")], d=0.7, wob=0.03))
+    b.append(wash("#2f3546", [path("M314,58 Q332,36 350,58 Z"), path("M316,74 L348,74 L348,78 L316,78 Z"),
+                              path("M329,170 L329,156 Q332,152 335,156 L335,170 Z"), path("M330,96 L334,96 L334,104 L330,104 Z")],
+                  d=0.85, wob=0.04))
+    b.append(ink("#2f3546", [tower, path("M318,74 L318,58 M346,74 L346,58 M326,60 L326,72 M338,60 L338,72")], d=0.7, w=1.6, wob=0.05))
+    b.append(wash("#fbe8a0", [path("M346,66 L404,54 L404,78 Z")], d=0.35, soft=0.6))
+    # keeper's cottage
+    b.append(wash("#b9c0c8", [path("M362,172 L362,152 L406,152 L406,172 Z")], d=0.55, wob=0.05, gran=0.3))
+    b.append(wash("#c0503e", [path("M358,152 L384,136 L410,152 Z")], d=0.85, wob=0.05))
+    b.append(wash("#2f3546", [path("M368,158 l8,0 l0,8 l-8,0 Z"), path("M390,158 l8,0 l0,8 l-8,0 Z")], d=0.7, wob=0.03))
+    b.append(ink("#2f3546", [cottage], d=0.6, w=1.4, wob=0.05))
+    # sailboat: white sails with a dark outline, red hull
+    b.append(wash("#e7ebf0", [path("M112,150 L112,64 L122,84 L122,148 Z")], d=0.45, soft=0.3))
+    b.append(ink("#2f3546", [path("M112,150 L112,64 L152,146 Z M106,150 L106,82 L74,146 Z"), path("M109,60 L109,154")], d=0.75, w=1.8, wob=0.05))
+    b.append(wash("#d23f32", [path("M66,152 L158,152 Q148,170 78,170 Z")], d=0.9, wob=0.06))
+    b.append(ink("#ffffff", [path("M64,176 q10,-5 20,0 q10,5 20,0 q10,-5 20,0 q10,5 20,0")], d=0.0, w=2))
+    b.append(ink("#235e8f", [path("M30,198 q8,-5 16,0 q8,5 16,0 M170,206 q8,-5 16,0 q8,5 16,0 M90,226 q8,-5 16,0 M380,218 q8,-5 16,0 q8,5 16,0 "
+                                  "M60,180 q8,-5 16,0 q8,5 16,0")], d=0.6, w=2, wob=0.2))
+    b.append(ink("#2f3546", [path("M190,62 q6,-6 12,0 q6,-6 12,0 M222,44 q5,-5 10,0 q5,-5 10,0 M262,80 q4,-4 8,0 q4,-4 8,0")], d=0.7, w=1.8, wob=0.15))
+    return svg(W, H, "".join(b))
+
+
+def ap_marg():
+    """A margarita in a coupe glass: salted rim, a lime wheel."""
+    b = []
+    bowl = path("M14,30 Q20,58 62,62 L66,66 Q66,84 70,92 Q74,84 74,66 L78,62 Q120,58 126,30 Z")
+    liquid = path("M18,34 Q24,56 62,58 L78,58 Q116,56 122,34 Z")
+    b.append(wash("#eef4f8", [bowl], d=0.35, edge=1.4, wob=0.05))
+    b.append(wash("#c9df5e", [liquid], d=0.8, edge=1.2, wob=0.1, gran=0.15))
+    b.append(wash("#e9f3a8", [path("M30,38 Q34,48 50,50 L60,50 Q40,46 36,38 Z")], d=0.5, wob=0.05))
+    b.append(wash("#d8e6ec", [path("M68,92 L72,92 L72,140 L68,140 Z"), ellipse(70, 146, 32, 7)], d=0.55, edge=1.4, wob=0.05))
+    b.append(ink("#8aa4b6", [bowl, path("M68,92 L68,140 M72,92 L72,140"), ellipse(70, 146, 32, 7)], d=0.65, w=1.6, wob=0.05))
+    # salt rim
+    b.append(ink("#9fb3c4", [path("M12,30 L128,30")], d=0.7, w=3.4, wob=0.05))
+    b.append(wash("#f4f6f8", [circle(16 + 6 * k, 29 + (k % 3 - 1) * 1.2, 1.6) for k in range(19)], d=0.6, wob=0.02, extra='dry="0"'))
+    # lime wheel on the rim
+    b.append(wash("#6fae2a", [circle(120, 26, 16)], d=0.88, edge=1.2, wob=0.05))
+    b.append(wash("#d8ef8a", [circle(120, 26, 12)], d=0.75, wob=0.05))
+    b.append(ink("#6fae2a", [path(" ".join(f"M120,26 L{120 + 11 * math.cos(a):.1f},{26 + 11 * math.sin(a):.1f}" for a in
+                                        [i * math.pi / 4 for i in range(8)]))], d=0.6, w=1.2, wob=0.03))
+    b.append(wash("#9aa3b8", [ellipse(70, 154, 40, 4)], d=0.3, soft=0.5))
+    return svg(140, 160, "".join(b))
+
+
+# ------------------------------------------------------------------------------------------------ the drive to cold spring
+def ap_drive():
+    """The Hudson Highlands: a steep ridge over the river, Cold Spring's little main street on the bank, and a small car
+    winding along the river road toward it."""
+    b = []
+    W = 800
+    b.append(wash("#c9d3ea", [path(f"M380,190 Q440,120 520,138 Q600,96 680,130 Q740,118 {W},150 L{W},236 L380,236 Z")],
+                  d=0.45, edge=1.0, wob=0.4, gran=0.15))
+    # Breakneck-style ridge: a steep rocky dome on the left, a lower shoulder across the river
+    ridge = path("M0,236 Q20,150 80,96 Q130,58 180,70 Q230,90 270,150 Q300,196 340,220 L360,236 Z")
+    b.append(wash("#6f9268", [ridge], d=0.7, edge=1.1, wob=0.35, gran=0.3))
+    b.append(wash("#4f7650", [path("M70,110 Q110,140 120,236 L40,236 Q40,170 70,110 Z"), path("M180,72 Q200,130 240,236 L200,236 Q180,150 180,72 Z")],
+                  d=0.4, soft=0.4, wob=0.3))
+    b.append(ink("#9a9a8a", [path("M120,92 l-6,22 M150,80 l2,26 M200,96 l8,20 M236,124 l6,18 M96,120 l-4,16")], d=0.55, w=2.2, wob=0.2))
+    b.append(wash("#a7b9a0", [path(f"M420,226 Q520,170 620,186 Q700,170 {W},196 L{W},236 L420,236 Z")], d=0.5, edge=1.0, wob=0.35))
+    # the Hudson
+    b.append(wash(WATER, [path(f"M0,232 Q300,224 {W},230 L{W},262 Q400,270 0,262 Z")], d=0.6, wob=0.4, extra='dry="0"'))
+    b.append(ink(WATER_D, [path("M40,248 q8,-5 16,0 M200,252 q8,-5 16,0 M360,246 q8,-5 16,0 M520,250 q8,-5 16,0 M680,248 q8,-5 16,0")],
+                 d=0.45, w=2, wob=0.3))
+    b.append(ink("#f4f4f4", [path("M150,240 L170,240 M560,244 L580,244")], d=0.0, w=2))
+    # near bank
+    bank = path(f"M0,262 Q400,256 {W},262 L{W},360 L0,360 Z")
+    b.append(wash("#b6d48a", [bank], d=0.5, edge=1.0, wob=0.4, gran=0.2))
+    # Cold Spring main street: a row of little shopfronts with awnings
+    shops = [(500, 54, 44, "#e8c07a", "#c0503e"), (556, 46, 54, "#c97a6a", "#3f7f6a"), (604, 58, 40, "#9ab8c8", "#e0703e"),
+             (664, 50, 50, "#f2e6d0", "#5f7fb8"), (716, 56, 46, "#d9a0b0", "#3f7f6a"), (774, 50, 52, "#e8d08a", "#c0503e")]
+    base = 280
+    for x, w, h, wall, awn in shops:
+        b.append(wash(wall, [path(f"M{x},{base} L{x},{base - h} L{x + w},{base - h} L{x + w},{base} Z")], d=0.75, edge=1.2, wob=0.05, gran=0.15))
+        b.append(wash("#5a4a44", [path(f"M{x - 2},{base - h - 4} L{x + w + 2},{base - h - 4} L{x + w + 2},{base - h} L{x - 2},{base - h} Z")],
+                      d=0.75, wob=0.03))
+        b.append(wash(awn, [path(f"M{x + 2},{base - 26} L{x + w - 2},{base - 26} L{x + w + 2},{base - 16} L{x - 2},{base - 16} Z")], d=0.85, wob=0.04))
+        b.append(wash("#f6e8b8", [path(f"M{x + 6},{base - 14} L{x + w - 16},{base - 14} L{x + w - 16},{base - 2} L{x + 6},{base - 2} Z")],
+                      d=0.6, wob=0.03))
+        b.append(wash("#4a3a34", [path(f"M{x + w - 12},{base} L{x + w - 12},{base - 14} L{x + w - 4},{base - 14} L{x + w - 4},{base} Z")],
+                      d=0.75, wob=0.03))
+        b.append(wash("#7f97ad", [path(f"M{x + 8 + k * 14},{base - h + 8} l8,0 l0,10 l-8,0 Z") for k in range(int((w - 8) // 14))], d=0.6, wob=0.03))
+        b.append(ink("#6a5a50", [path(f"M{x},{base} L{x},{base - h} L{x + w},{base - h} L{x + w},{base}")], d=0.45, w=1.2, wob=0.05))
+    b.append(wash("#9aa3b8", [path(f"M490,{base} L{W},{base} L{W},{base + 6} L490,{base + 6} Z")], d=0.4, wob=0.1))
+    # the river road and a little car on its way
+    road = "M-10,322 Q130,296 260,314 Q380,332 470,306 Q560,284 650,294 Q730,302 810,292"
+    b.append(wash("#b9b4ac", [stroke(road, 26)], d=0.65, wob=0.15, gran=0.3))
+    b.append(dotted(ink("#f2c14e", [path(road)], d=0.85, w=2.4, wob=0.05), "10 10"))
+    cx, cy = 360, 308
+    car = path(f"M{cx - 38},{cy + 6} L{cx - 38},{cy - 8} Q{cx - 36},{cy - 14} {cx - 26},{cy - 15} L{cx - 18},{cy - 30} "
+               f"Q{cx - 14},{cy - 34} {cx - 6},{cy - 34} L{cx + 14},{cy - 34} Q{cx + 22},{cy - 34} {cx + 26},{cy - 26} L{cx + 32},{cy - 16} "
+               f"Q{cx + 42},{cy - 14} {cx + 42},{cy - 4} L{cx + 42},{cy + 6} Z")
+    b.append(wash("#3fa3a0", [car], d=0.88, edge=1.2, wob=0.05))
+    b.append(wash("#d9eef4", [path(f"M{cx - 15},{cy - 16} L{cx - 9},{cy - 29} L{cx + 2},{cy - 29} L{cx + 2},{cy - 16} Z"),
+                              path(f"M{cx + 6},{cy - 16} L{cx + 6},{cy - 29} L{cx + 14},{cy - 29} Q{cx + 20},{cy - 28} {cx + 26},{cy - 16} Z")],
+                  d=0.6, wob=0.03))
+    b.append(wash("#5a3a2a", [circle(cx - 4, cy - 21, 4.2)], d=0.85, wob=0.03))
+    b.append(wash("#e8c07a", [circle(cx + 12, cy - 21, 4.2)], d=0.85, wob=0.03))
+    b.append(wash("#2f3546", [circle(cx - 22, cy + 6, 8), circle(cx + 26, cy + 6, 8)], d=0.9, wob=0.03))
+    b.append(wash("#c9c4bc", [circle(cx - 22, cy + 6, 3), circle(cx + 26, cy + 6, 3)], d=0.6, wob=0.03))
+    b.append(wash("#f6d27a", [circle(cx + 40, cy - 6, 3)], d=0.9, wob=0.02))
+    b.append(ink("#1f5f5c", [car], d=0.6, w=1.6, wob=0.05))
+    b.append(ink("#8a8a94", [path(f"M{cx - 52},{cy - 14} L{cx - 72},{cy - 16} M{cx - 50},{cy - 2} L{cx - 78},{cy - 2} M{cx - 52},{cy + 8} L{cx - 68},{cy + 10}")],
+                 d=0.5, w=2, wob=0.15))
+    b.append(wash("#e0573f", [heart(cx - 2, cy - 54, 0.38)], d=0.85, wob=0.05))
+    # foreground blossom trees and forsythia
+    trees = [(60, 344, PINK), (112, 350, "#f6cf5a"), (170, 346, PINK), (560, 338, "#f6cf5a"), (620, 344, PINK), (30, 352, "#f6cf5a")]
+    b.append(ink("#8a6a4a", [path(" ".join(f"M{x},{y} L{x},{y + 22}" for x, y, _ in trees))], d=0.6, w=4, wob=0.2))
+    for col in {c for _, _, c in trees}:
+        b.append(wash(col, [circle(x, y - 10, 20) for x, y, c in trees if c == col], d=0.7, edge=1.1, wob=0.35))
+    return svg(W, 360, "".join(b))
+
+
 PIECES = {"ap_bridges": (ap_bridges, 1400), "ap_rain": (ap_rain, 700), "ap_nightstand": (ap_nightstand, 1100),
           "ap_branch": (ap_branch, 900), "ap_hop": (ap_hop, 420), "ap_wedge": (ap_wedge, 300), "ap_taco": (ap_taco, 340),
-          "ap_sea": (ap_sea, 1200), "ap_train": (ap_train, 2100)}
+          "ap_sea": (ap_sea, 1200), "ap_train": (ap_train, 2100),
+          "ap_cape": (ap_cape, 1250), "ap_marg": (ap_marg, 340), "ap_drive": (ap_drive, 2200)}
 
 if __name__ == "__main__":
     os.makedirs(os.path.join(HERE, "svg"), exist_ok=True)
