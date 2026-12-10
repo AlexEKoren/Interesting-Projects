@@ -302,12 +302,171 @@ def run_trail():
                   (370, 900), (440, 912), (500, 896)])
 
 
+
+# ====================================================================== the countdown map (taper month)
+_nspec = importlib.util.spec_from_file_location("art_month_november", os.path.join(os.path.dirname(os.path.abspath(__file__)), "month_november.py"))
+_nov = importlib.util.module_from_spec(_nspec)
+_nspec.loader.exec_module(_nov)
+quad_points, dots = _nov.quad_points, _nov.dots
+DOT = "#c0603a"
+NOODLE, NOODLE_D = "#efc35c", "#c98f2e"
+
+# spread coordinates: left page 0-768, right page 768-1536
+TRAIL = [(250, 236), (214, 282), (130, 318), (56, 360), (36, 450), (64, 530), (44, 610), (52, 720), (100, 800),
+         (180, 860), (290, 900), (420, 906), (560, 906), (700, 902), (800, 912), (940, 940), (1080, 944), (1220, 940),
+         (1330, 930), (1410, 880), (1430, 780), (1408, 680), (1384, 600), (1336, 520), (1334, 420), (1350, 300),
+         (1344, 220), (1360, 120), (1400, 64), (1450, 60), (1480, 110), (1486, 220), (1478, 330), (1484, 440),
+         (1480, 540), (1500, 610), (1540, 650)]
+FLAGS = [(250, 236, DOT), (424, 906, "#e0b83c"), (1400, 64, "#6fa8c8"), (1484, 290, DOT), (1482, 494, "#e0b83c")]
+NOODLE_PATH = [(150, 300), (236, 360), (226, 430), (130, 470), (92, 530), (140, 590), (228, 640), (250, 712),
+               (214, 770), (300, 806), (420, 796), (540, 808), (660, 798), (770, 806), (880, 792), (960, 750),
+               (1030, 704), (1110, 720), (1150, 772), (1196, 790)]
+
+
+def ribbon(pts, w0=7.2, amp=2.4, per=96.0):
+    """A wavy flat noodle: a polygon whose width breathes along the path (so it looks like it twists)."""
+    q = quad_points(pts, 1.0)
+    q = q[::3]
+    left, right, mids = [], [], []
+    for i in range(1, len(q) - 1):
+        (x0, y0), (x1, y1) = q[i - 1], q[i + 1]
+        dx, dy = x1 - x0, y1 - y0
+        L = math.hypot(dx, dy) or 1
+        nx, ny = -dy / L, dx / L
+        w = w0 + amp * math.sin(i * 3 / per * 2 * math.pi)
+        x, y = q[i]
+        left.append((x + nx * w, y + ny * w))
+        right.append((x - nx * w, y - ny * w))
+        mids.append((x, y, w))
+    poly = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in left + right[::-1]) + " Z"
+    edge = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in left)
+    # twist marks where the width pinches
+    twists = []
+    for i in range(2, len(mids) - 2):
+        if mids[i][2] < mids[i - 1][2] and mids[i][2] <= mids[i + 1][2]:
+            twists.append(f"M{left[i][0]:.1f},{left[i][1]:.1f} L{right[i][0]:.1f},{right[i][1]:.1f}")
+    return path(poly), path(edge), path(" ".join(twists))
+
+
+def oct_map():
+    rng = random.Random(10)
+    b = []
+    # ---- leaves as light texture, small and few
+    spots = [(70, 120, 34), (700, 70, 26), (40, 930, 26), (1300, 40, 22),
+             (1500, 930, 28), (620, 160, 18)]
+    b += _maple_leaves(rng, spots)
+    # ---- the noodle ribbon
+    poly_, edge, tw = ribbon(NOODLE_PATH)
+    b.append(wash(NOODLE, [poly_], d=0.78, edge=0.9, wob=0.25, gran=0.15, extra='dry="0"'))
+    b.append(ink(NOODLE_D, [edge], d=0.45, w=1.6, wob=0.3))
+    b.append(ink(NOODLE_D, [tw], d=0.4, w=1.4, wob=0.2))
+    # ---- the countdown trail (November's red-orange dots)
+    pts = dots(quad_points(TRAIL), 15.5)
+    b.append(wash(DOT, [circle(x, y, 3.6) for x, y in pts if x < 1532], d=0.8, wob=0.1, gran=0.05, extra='dry="0"'))
+    for x, y, c in FLAGS:
+        b.append(wash(c, [path(f"M{x + 1},{y - 34} L{x + 22},{y - 28} L{x + 1},{y - 21} Z")], d=0.8, wob=0.15))
+        b.append(ink("#6b5446", [path(f"M{x},{y - 36} L{x},{y - 4}")], d=0.7, w=2, wob=0.05))
+
+    # ---- Oct 5: lunch on the roof, the moldy tortilla (on a little plate, one shy green spot)
+    tx, ty = 128, 232
+    b.append(wash("#dfe6ec", [ellipse(tx, ty + 8, 82, 29)], d=0.5, edge=1.0, wob=0.2))
+    b.append(wash("#efd9a6", [ellipse(tx, ty, 70, 25)], d=0.85, edge=0.8, wob=0.35, gran=0.25))
+    toast = [ellipse(tx + rng.uniform(-52, 52), ty + rng.uniform(-14, 14), rng.uniform(3.5, 6.5), rng.uniform(2.2, 4))
+             for _ in range(16)]
+    b.append(wash("#b98446", toast, d=0.55, wob=0.2))
+    b.append(wash("#9cc16a", [blob(tx + 16, ty - 12, tx + 44, ty + 4, seed=3)], d=0.75, edge=0.9, wob=0.3, gran=0.3))
+    b.append(ink("#5f7d3c", [path(f"M{tx + 25},{ty - 6} l0,1.6 M{tx + 35},{ty - 6} l0,1.6 M{tx + 27},{ty - 1.5} q4,3 6,0")],
+                 d=0.8, w=1.5, wob=0.05))
+
+    # ---- Oct 13: cooking club, a red pot with steam and a wooden spoon
+    px, py = 150, 660
+    b.append(wash("#c9473a", [path(f"M{px - 46},{py - 16} L{px + 46},{py - 16} L{px + 40},{py + 30} Q{px},{py + 40} {px - 40},{py + 30} Z")],
+                  d=0.85, edge=1.0, wob=0.2, gran=0.15))
+    b.append(wash("#8e2c26", [ellipse(px, py - 16, 46, 9)], d=0.8, wob=0.15))
+    b.append(wash("#c9473a", [path(f"M{px - 58},{py - 10} q-6,0 -6,6 q0,6 8,6 L{px - 44},{py - 2}"),
+                              path(f"M{px + 58},{py - 10} q6,0 6,6 q0,6 -8,6 L{px + 44},{py - 2}")], d=0.8, wob=0.1))
+    b.append(wash("#b88a5a", [path(f"M{px + 10},{py - 18} L{px + 46},{py - 74} L{px + 52},{py - 70} L{px + 16},{py - 14} Z"),
+                              ellipse(px + 52, py - 80, 9, 13, rot=33)], d=0.8, wob=0.15))
+    b.append(ink("#d9cfc4", [path(f"M{px - 20},{py - 30} q-8,-12 0,-24 q8,-12 0,-24 M{px - 2},{py - 32} q-8,-12 0,-24")],
+                 d=0.55, w=2.6, wob=0.3))
+    b.append(wash("#f3e6c9", [ellipse(px - 22, py + 8, 12, 4)], d=0.5, soft=0.4))
+
+    # ---- Oct 22: Good Time Country Buffet, a lattice pie on a little cake stand
+    bx, by = 1352, 168
+    b.append(wash("#b5c3cf", [path(f"M{bx - 58},{by + 14} L{bx + 58},{by + 14} L{bx + 50},{by + 24} L{bx - 50},{by + 24} Z"),
+                              path(f"M{bx - 7},{by + 24} L{bx + 7},{by + 24} L{bx + 12},{by + 48} L{bx - 12},{by + 48} Z"),
+                              ellipse(bx, by + 50, 26, 6)], d=0.65, wob=0.15))
+    b.append(wash("#c98f4a", [path(f"M{bx - 54},{by - 2} L{bx + 54},{by - 2} L{bx + 48},{by + 14} L{bx - 48},{by + 14} Z")], d=0.85, wob=0.2, gran=0.2))
+    b.append(ink("#a8723a", [path(" ".join(f"M{bx - 48 + 8 * k},{by - 1} l2,14" for k in range(13)))], d=0.5, w=1.4, wob=0.15))
+    b.append(wash("#e3b46a", [ellipse(bx, by - 4, 55, 15)], d=0.85, edge=0.9, wob=0.25, gran=0.2))
+    b.append(wash("#a83f2f", [ellipse(bx, by - 5, 44, 10)], d=0.8, wob=0.2))
+    lat = " ".join([f"M{bx - 32 + 13 * k},{by - 14} L{bx - 38 + 13 * k},{by + 4}" for k in range(6)] +
+                   [f"M{bx - 42},{by - 10} L{bx + 42},{by - 10} M{bx - 44},{by - 4} L{bx + 44},{by - 4} M{bx - 40},{by + 2} L{bx + 40},{by + 2}"])
+    b.append(ink("#f0cc86", [path(lat)], d=0.85, w=3.4, wob=0.15))
+    b.append(ink("#d8d2c8", [path(f"M{bx - 14},{by - 24} q-6,-10 0,-20 M{bx + 10},{by - 24} q-6,-10 0,-20")], d=0.5, w=2.2, wob=0.3))
+
+    # ---- Oct 27: nervous about getting sick, a tiny tissue box
+    kx, ky = 1352, 352
+    b.append(wash("#f4c8d0", [path(f"M{kx - 22},{ky - 10} L{kx + 22},{ky - 10} L{kx + 22},{ky + 16} L{kx - 22},{ky + 16} Z")], d=0.75, wob=0.1))
+    b.append(wash("#e48aa0", [circle(kx - 12, ky + 4, 3), circle(kx + 2, ky + 9, 3), circle(kx + 14, ky + 1, 3)], d=0.6, wob=0.05))
+    b.append(wash("#eef2f6", [path(f"M{kx - 8},{ky - 10} Q{kx - 10},{ky - 30} {kx + 2},{ky - 34} Q{kx + 4},{ky - 22} {kx + 10},{ky - 10} Z")],
+                  d=0.6, edge=1.6, wob=0.3))
+    b.append(ink("#9aa6b4", [path(f"M{kx - 8},{ky - 10} Q{kx - 10},{ky - 30} {kx + 2},{ky - 34} Q{kx + 4},{ky - 22} {kx + 10},{ky - 10}")],
+                 d=0.5, w=1.4, wob=0.2))
+
+    # ---- Oct 27: pasta at the quarterly event: a flour well with an egg, a rolling pin, a nest the noodle curls into
+    fx, fy = 1050, 836
+    mound = (f"M{fx - 96},{fy + 26} Q{fx - 80},{fy - 18} {fx - 46},{fy - 30} Q{fx},{fy - 40} {fx + 46},{fy - 30} "
+             f"Q{fx + 82},{fy - 18} {fx + 98},{fy + 26} Q{fx},{fy + 38} {fx - 96},{fy + 26} Z")
+    b.append(wash("#ece4d4", [path(mound)], d=0.75, edge=1.2, wob=0.4, gran=0.35))
+    b.append(wash("#cfc3ad", [path(f"M{fx + 30},{fy - 30} Q{fx + 80},{fy - 18} {fx + 98},{fy + 26} Q{fx + 60},{fy + 34} {fx + 40},{fy + 30} Q{fx + 56},{fy} {fx + 30},{fy - 30} Z")],
+                  d=0.5, soft=0.5, wob=0.3))
+    b.append(ink("#b9ab93", [path(mound)], d=0.5, w=1.6, wob=0.35))
+    # the well: a darker crater with the egg in it
+    b.append(wash("#d8cdb8", [ellipse(fx, fy - 22, 44, 13)], d=0.7, wob=0.2))
+    b.append(wash("#fbf6ea", [blob(fx - 30, fy - 32, fx + 28, fy - 13, seed=5)], d=0.85, edge=1.2, wob=0.3))
+    b.append(wash("#f2a52a", [circle(fx + 2, fy - 23, 9)], d=0.92, edge=1.1, wob=0.1))
+    b.append(wash("#fff4c8", [circle(fx - 1, fy - 26, 2.6)], d=0.8, wob=0.05))
+    b.append(wash("#d8d0c2", [ellipse(fx - 110 + rng.uniform(0, 220), fy + 40 + rng.uniform(-4, 6), 2.2, 1.4) for _ in range(16)],
+                  d=0.55, wob=0.2))
+    # a fork resting by the flour
+    b.append(ink("#9aa3ad", [path(f"M{fx - 150},{fy + 20} L{fx - 104},{fy - 6} M{fx - 104},{fy - 6} l8,-10 M{fx - 104},{fy - 6} l11,-6 "
+                                  f"M{fx - 104},{fy - 6} l12,-1 M{fx - 104},{fy - 6} l4,-12")], d=0.75, w=3, wob=0.1))
+    # rolling pin, at an angle
+    rx_, ry_ = 1250, 680
+    b.append(wash("#d7a46a", [path(f"M{rx_ - 70},{ry_ + 22} L{rx_ + 56},{ry_ - 20} L{rx_ + 62},{ry_ - 6} L{rx_ - 64},{ry_ + 36} Z")],
+                  d=0.85, edge=1.0, wob=0.15, gran=0.25))
+    b.append(wash("#b47c44", [path(f"M{rx_ - 70},{ry_ + 22} l-22,7 l5,13 l23,-6 Z"), path(f"M{rx_ + 56},{ry_ - 20} l22,-7 l5,13 l-21,7 Z")],
+                  d=0.85, wob=0.1))
+    # the nest at the end of the noodle: a coil of ribbons
+    nx_, ny_ = 1216, 800
+    b.append(wash(NOODLE, [ellipse(nx_, ny_, 40, 24)], d=0.8, edge=1.0, wob=0.3, gran=0.2))
+    coil = []
+    for k in range(7):
+        r1, r2 = 36 - k * 4.5, 21 - k * 2.6
+        a0 = k * 0.9
+        coil.append(f"M{nx_ + r1 * math.cos(a0):.1f},{ny_ + r2 * math.sin(a0):.1f} "
+                    f"A{r1:.1f},{r2:.1f} 0 1 1 {nx_ + r1 * math.cos(a0 + 4.2):.1f},{ny_ + r2 * math.sin(a0 + 4.2):.1f}")
+    b.append(ink(NOODLE_D, [path(" ".join(coil))], d=0.65, w=2.4, wob=0.25))
+    b.append(wash("#a9763a", [ellipse(nx_ + 4, ny_ + 3, 8, 4)], d=0.4, soft=0.5))
+    # loose cut ribbons beside it
+    for k, (lx, ly) in enumerate(((1286, 836), (1300, 852), (1290, 868))):
+        pp, ee, _ = ribbon([(lx, ly), (lx + 18, ly - 8), (lx + 36, ly - 2), (lx + 54, ly - 10)], w0=4.2, amp=1.0)
+        b.append(wash(NOODLE, [pp], d=0.8, wob=0.2))
+        b.append(ink(NOODLE_D, [ee], d=0.45, w=1.2, wob=0.2))
+    # a few loose cut ribbons
+    return svg(W_SP, H_SP, "".join(b))
+
+
+W_SP, H_SP = 1536, 960
+
 PIECES = {
     "octm_leaves_l": (leaves_l, 1920, False),
     "octm_leaves_r": (leaves_r, 1920, False),
     "octm_keys": (keys_ribbon, 520, True),
     "octm_house": (dollhouse, 2200, True),
     "octm_trail": (run_trail, 1920, False),
+    "oct_map": (oct_map, int(os.environ.get("WIDTH", 3840)), False),
 }
 HIRES = {"oct_sandwich": 1000}
 
