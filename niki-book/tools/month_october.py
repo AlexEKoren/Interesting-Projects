@@ -33,7 +33,7 @@ RIGHT = [
     M(PNG + "sb_oct_map.png", "R", -768, 0, 1536, 0, "under"),
     note("R", "10 days", 560, 22, -4),
     note("R", "good time country buffet", 516, 226, -3),
-    note("R", "stay well!", 560, 394, -4),
+    note("R", "stay well!", 612, 392, -4),
     note("R", "5 days", 636, 262, -4),
     note("R", "3 days", 636, 466, -4),
     note("R", "nov 1 &middot; to the start line &rarr;", 520, 600, -4),

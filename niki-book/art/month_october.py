@@ -409,7 +409,7 @@ def oct_map():
     b.append(ink("#d8d2c8", [path(f"M{bx - 14},{by - 24} q-6,-10 0,-20 M{bx + 10},{by - 24} q-6,-10 0,-20")], d=0.5, w=2.2, wob=0.3))
 
     # ---- Oct 27: nervous about getting sick, a tiny tissue box
-    kx, ky = 1352, 352
+    kx, ky = 1412, 356
     b.append(wash("#eea6b6", [path(f"M{kx - 22},{ky - 10} L{kx + 22},{ky - 10} L{kx + 22},{ky + 16} L{kx - 22},{ky + 16} Z")], d=0.9, edge=1.1, wob=0.1))
     b.append(ink("#c46f84", [path(f"M{kx - 22},{ky - 10} L{kx + 22},{ky - 10} L{kx + 22},{ky + 16} L{kx - 22},{ky + 16} Z")], d=0.6, w=1.6, wob=0.1))
     b.append(wash("#d0607e", [circle(kx - 12, ky + 4, 3), circle(kx + 2, ky + 9, 3), circle(kx + 14, ky + 1, 3)], d=0.6, wob=0.05))
@@ -445,14 +445,14 @@ def oct_map():
                   d=0.85, wob=0.1))
     # the nest at the end of the noodle: a coil of ribbons
     nx_, ny_ = 1216, 800
-    b.append(wash(NOODLE, [ellipse(nx_, ny_, 40, 24)], d=0.78, edge=0.9, wob=0.25, gran=0.15, extra='dry="0"'))
-    coil = []
-    for k in range(7):
-        r1, r2 = 36 - k * 4.5, 21 - k * 2.6
-        a0 = k * 0.9
-        coil.append(f"M{nx_ + r1 * math.cos(a0):.1f},{ny_ + r2 * math.sin(a0):.1f} "
-                    f"A{r1:.1f},{r2:.1f} 0 1 1 {nx_ + r1 * math.cos(a0 + 4.2):.1f},{ny_ + r2 * math.sin(a0 + 4.2):.1f}")
-    b.append(ink("#a8701f", [path(" ".join(coil))], d=0.9, w=2.8, wob=0.2))
+    b.append(wash("#ebb44e", [ellipse(nx_, ny_, 40, 24)], d=0.85, edge=0.9, wob=0.25, gran=0.15, extra='dry="0"'))
+    sp = []
+    for k in range(0, 260):
+        t = k / 259
+        a = t * 4.4 * math.pi
+        r1, r2 = 36 * (1 - 0.82 * t), 21 * (1 - 0.82 * t)
+        sp.append(f"{nx_ + r1 * math.cos(a):.1f},{ny_ + r2 * math.sin(a):.1f}")
+    b.append(ink("#b07a22", [path("M" + " L".join(sp))], d=0.85, w=2.4, wob=0.15))
     b.append(wash("#a9763a", [ellipse(nx_ + 4, ny_ + 3, 8, 4)], d=0.4, soft=0.5))
     # loose cut ribbons beside it
     for k, (lx, ly) in enumerate(((1286, 836), (1300, 852), (1290, 868))):
