@@ -370,13 +370,16 @@ def oct_map():
     # ---- Oct 5: lunch on the roof, the moldy tortilla (on a little plate, one shy green spot)
     tx, ty = 128, 232
     b.append(wash("#dfe6ec", [ellipse(tx, ty + 8, 82, 29)], d=0.5, edge=1.0, wob=0.2))
-    b.append(wash("#efd9a6", [ellipse(tx, ty, 70, 25)], d=0.85, edge=0.8, wob=0.35, gran=0.25))
-    toast = [ellipse(tx + rng.uniform(-52, 52), ty + rng.uniform(-14, 14), rng.uniform(3.5, 6.5), rng.uniform(2.2, 4))
-             for _ in range(16)]
-    b.append(wash("#b98446", toast, d=0.55, wob=0.2))
-    b.append(wash("#9cc16a", [blob(tx + 16, ty - 12, tx + 44, ty + 4, seed=3)], d=0.75, edge=0.9, wob=0.3, gran=0.3))
-    b.append(ink("#5f7d3c", [path(f"M{tx + 25},{ty - 6} l0,1.6 M{tx + 35},{ty - 6} l0,1.6 M{tx + 27},{ty - 1.5} q4,3 6,0")],
-                 d=0.8, w=1.5, wob=0.05))
+    b.append(wash("#efd9a6", [ellipse(tx, ty, 70, 25)], d=0.85, edge=0.8, wob=0.35, gran=0.25, extra='dry="0"'))
+    toast = []
+    while len(toast) < 14:
+        x_, y_ = tx + rng.uniform(-54, 40), ty + rng.uniform(-15, 15)
+        if ((x_ - tx) / 60) ** 2 + ((y_ - ty) / 21) ** 2 < 1 and not (x_ > tx + 8 and y_ < ty + 8):
+            toast.append(ellipse(round(x_, 1), round(y_, 1), round(rng.uniform(2.4, 4.2), 1), round(rng.uniform(1.6, 2.8), 1)))
+    b.append(wash("#c79656", toast, d=0.5, wob=0.15, extra='dry="0"'))
+    b.append(wash("#a9cf7a", [blob(tx + 18, ty - 12, tx + 42, ty + 3, seed=3)], d=0.7, edge=1.2, wob=0.35, gran=0.4, extra='dry="0"'))
+    b.append(ink("#6f9444", [path(f"M{tx + 26},{ty - 5} l0,1.4 M{tx + 34},{ty - 5} l0,1.4 M{tx + 28},{ty - 1} q2,2 4,0")],
+                 d=0.85, w=1.6, wob=0.02))
 
     # ---- Oct 13: cooking club, a red pot with steam and a wooden spoon
     px, py = 150, 660
@@ -407,8 +410,9 @@ def oct_map():
 
     # ---- Oct 27: nervous about getting sick, a tiny tissue box
     kx, ky = 1352, 352
-    b.append(wash("#f4c8d0", [path(f"M{kx - 22},{ky - 10} L{kx + 22},{ky - 10} L{kx + 22},{ky + 16} L{kx - 22},{ky + 16} Z")], d=0.75, wob=0.1))
-    b.append(wash("#e48aa0", [circle(kx - 12, ky + 4, 3), circle(kx + 2, ky + 9, 3), circle(kx + 14, ky + 1, 3)], d=0.6, wob=0.05))
+    b.append(wash("#eea6b6", [path(f"M{kx - 22},{ky - 10} L{kx + 22},{ky - 10} L{kx + 22},{ky + 16} L{kx - 22},{ky + 16} Z")], d=0.9, edge=1.1, wob=0.1))
+    b.append(ink("#c46f84", [path(f"M{kx - 22},{ky - 10} L{kx + 22},{ky - 10} L{kx + 22},{ky + 16} L{kx - 22},{ky + 16} Z")], d=0.6, w=1.6, wob=0.1))
+    b.append(wash("#d0607e", [circle(kx - 12, ky + 4, 3), circle(kx + 2, ky + 9, 3), circle(kx + 14, ky + 1, 3)], d=0.6, wob=0.05))
     b.append(wash("#eef2f6", [path(f"M{kx - 8},{ky - 10} Q{kx - 10},{ky - 30} {kx + 2},{ky - 34} Q{kx + 4},{ky - 22} {kx + 10},{ky - 10} Z")],
                   d=0.6, edge=1.6, wob=0.3))
     b.append(ink("#9aa6b4", [path(f"M{kx - 8},{ky - 10} Q{kx - 10},{ky - 30} {kx + 2},{ky - 34} Q{kx + 4},{ky - 22} {kx + 10},{ky - 10}")],
@@ -416,22 +420,23 @@ def oct_map():
 
     # ---- Oct 27: pasta at the quarterly event: a flour well with an egg, a rolling pin, a nest the noodle curls into
     fx, fy = 1050, 836
-    mound = (f"M{fx - 96},{fy + 26} Q{fx - 80},{fy - 18} {fx - 46},{fy - 30} Q{fx},{fy - 40} {fx + 46},{fy - 30} "
-             f"Q{fx + 82},{fy - 18} {fx + 98},{fy + 26} Q{fx},{fy + 38} {fx - 96},{fy + 26} Z")
-    b.append(wash("#ece4d4", [path(mound)], d=0.75, edge=1.2, wob=0.4, gran=0.35))
-    b.append(wash("#cfc3ad", [path(f"M{fx + 30},{fy - 30} Q{fx + 80},{fy - 18} {fx + 98},{fy + 26} Q{fx + 60},{fy + 34} {fx + 40},{fy + 30} Q{fx + 56},{fy} {fx + 30},{fy - 30} Z")],
-                  d=0.5, soft=0.5, wob=0.3))
-    b.append(ink("#b9ab93", [path(mound)], d=0.5, w=1.6, wob=0.35))
-    # the well: a darker crater with the egg in it
-    b.append(wash("#d8cdb8", [ellipse(fx, fy - 22, 44, 13)], d=0.7, wob=0.2))
-    b.append(wash("#fbf6ea", [blob(fx - 30, fy - 32, fx + 28, fy - 13, seed=5)], d=0.85, edge=1.2, wob=0.3))
-    b.append(wash("#f2a52a", [circle(fx + 2, fy - 23, 9)], d=0.92, edge=1.1, wob=0.1))
-    b.append(wash("#fff4c8", [circle(fx - 1, fy - 26, 2.6)], d=0.8, wob=0.05))
+    egg_w = blob(fx - 24, fy - 30, fx + 26, fy - 14, seed=5)
+    b.append(f'<g reserve="eggw">{egg_w}</g>')
+    mound = (f"M{fx - 100},{fy + 26} Q{fx - 84},{fy - 6} {fx - 50},{fy - 26} Q{fx - 30},{fy - 38} {fx},{fy - 38} "
+             f"Q{fx + 30},{fy - 38} {fx + 50},{fy - 26} Q{fx + 86},{fy - 6} {fx + 102},{fy + 26} Q{fx},{fy + 36} {fx - 100},{fy + 26} Z")
+    b.append(wash("#e9e0cd", [path(mound)], d=0.8, edge=1.4, wob=0.35, gran=0.35, extra='keepout="eggw"'))
+    b.append(wash("#c9bba1", [path(f"M{fx + 36},{fy - 28} Q{fx + 84},{fy - 6} {fx + 102},{fy + 26} Q{fx + 70},{fy + 32} {fx + 44},{fy + 30} "
+                                   f"Q{fx + 60},{fy} {fx + 36},{fy - 28} Z")], d=0.55, soft=0.5, wob=0.3))
+    # the well: a shadowed crater rim around the egg
+    b.append(wash("#cdbfa4", [ellipse(fx + 1, fy - 22, 42, 14)], d=0.75, wob=0.2, extra='keepout="eggw"'))
+    b.append(ink("#b8a98d", [egg_w], d=0.5, w=1.4, wob=0.2))
+    b.append(wash("#f2a52a", [circle(fx + 2, fy - 22, 8.5)], d=0.92, edge=1.1, wob=0.1))
+    b.append(wash("#fff4c8", [circle(fx - 1, fy - 25, 2.4)], d=0.8, wob=0.05))
     b.append(wash("#d8d0c2", [ellipse(fx - 110 + rng.uniform(0, 220), fy + 40 + rng.uniform(-4, 6), 2.2, 1.4) for _ in range(16)],
                   d=0.55, wob=0.2))
     # a fork resting by the flour
-    b.append(ink("#9aa3ad", [path(f"M{fx - 150},{fy + 20} L{fx - 104},{fy - 6} M{fx - 104},{fy - 6} l8,-10 M{fx - 104},{fy - 6} l11,-6 "
-                                  f"M{fx - 104},{fy - 6} l12,-1 M{fx - 104},{fy - 6} l4,-12")], d=0.75, w=3, wob=0.1))
+    b.append(ink("#7f8894", [path(f"M{fx - 150},{fy + 20} L{fx - 104},{fy - 6} M{fx - 104},{fy - 6} l8,-10 M{fx - 104},{fy - 6} l11,-6 "
+                                  f"M{fx - 104},{fy - 6} l12,-1 M{fx - 104},{fy - 6} l4,-12")], d=0.9, w=3.6, wob=0.1))
     # rolling pin, at an angle
     rx_, ry_ = 1250, 680
     b.append(wash("#d7a46a", [path(f"M{rx_ - 70},{ry_ + 22} L{rx_ + 56},{ry_ - 20} L{rx_ + 62},{ry_ - 6} L{rx_ - 64},{ry_ + 36} Z")],
@@ -440,14 +445,14 @@ def oct_map():
                   d=0.85, wob=0.1))
     # the nest at the end of the noodle: a coil of ribbons
     nx_, ny_ = 1216, 800
-    b.append(wash(NOODLE, [ellipse(nx_, ny_, 40, 24)], d=0.8, edge=1.0, wob=0.3, gran=0.2))
+    b.append(wash(NOODLE, [ellipse(nx_, ny_, 40, 24)], d=0.78, edge=0.9, wob=0.25, gran=0.15, extra='dry="0"'))
     coil = []
     for k in range(7):
         r1, r2 = 36 - k * 4.5, 21 - k * 2.6
         a0 = k * 0.9
         coil.append(f"M{nx_ + r1 * math.cos(a0):.1f},{ny_ + r2 * math.sin(a0):.1f} "
                     f"A{r1:.1f},{r2:.1f} 0 1 1 {nx_ + r1 * math.cos(a0 + 4.2):.1f},{ny_ + r2 * math.sin(a0 + 4.2):.1f}")
-    b.append(ink(NOODLE_D, [path(" ".join(coil))], d=0.65, w=2.4, wob=0.25))
+    b.append(ink("#a8701f", [path(" ".join(coil))], d=0.9, w=2.8, wob=0.2))
     b.append(wash("#a9763a", [ellipse(nx_ + 4, ny_ + 3, 8, 4)], d=0.4, soft=0.5))
     # loose cut ribbons beside it
     for k, (lx, ly) in enumerate(((1286, 836), (1300, 852), (1290, 868))):
