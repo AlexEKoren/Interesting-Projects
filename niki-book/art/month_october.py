@@ -429,14 +429,14 @@ def oct_map():
                                    f"Q{fx + 60},{fy} {fx + 36},{fy - 28} Z")], d=0.55, soft=0.5, wob=0.3))
     # the well: a shadowed crater rim around the egg
     b.append(wash("#cdbfa4", [ellipse(fx + 1, fy - 22, 42, 14)], d=0.75, wob=0.2, extra='keepout="eggw"'))
-    b.append(ink("#b8a98d", [egg_w], d=0.5, w=1.4, wob=0.2))
+    b.append(ink("#b8a98d", [egg_w], d=0.5, w=1.4, wob=0.2).replace("<g ink=", '<g solid="1" ink=', 1))
     b.append(wash("#f2a52a", [circle(fx + 2, fy - 22, 8.5)], d=0.92, edge=1.1, wob=0.1))
     b.append(wash("#fff4c8", [circle(fx - 1, fy - 25, 2.4)], d=0.8, wob=0.05))
     b.append(wash("#d8d0c2", [ellipse(fx - 110 + rng.uniform(0, 220), fy + 40 + rng.uniform(-4, 6), 2.2, 1.4) for _ in range(16)],
                   d=0.55, wob=0.2))
     # a fork resting by the flour
     b.append(ink("#7f8894", [path(f"M{fx - 150},{fy + 20} L{fx - 104},{fy - 6} M{fx - 104},{fy - 6} l8,-10 M{fx - 104},{fy - 6} l11,-6 "
-                                  f"M{fx - 104},{fy - 6} l12,-1 M{fx - 104},{fy - 6} l4,-12")], d=0.9, w=3.6, wob=0.1))
+                                  f"M{fx - 104},{fy - 6} l12,-1 M{fx - 104},{fy - 6} l4,-12")], d=0.9, w=3.6, wob=0.1).replace("<g ink=", '<g solid="1" ink=', 1))
     # rolling pin, at an angle
     rx_, ry_ = 1250, 680
     b.append(wash("#d7a46a", [path(f"M{rx_ - 70},{ry_ + 22} L{rx_ + 56},{ry_ - 20} L{rx_ + 62},{ry_ - 6} L{rx_ - 64},{ry_ + 36} Z")],
@@ -452,7 +452,7 @@ def oct_map():
         a = t * 4.4 * math.pi
         r1, r2 = 36 * (1 - 0.82 * t), 21 * (1 - 0.82 * t)
         sp.append(f"{nx_ + r1 * math.cos(a):.1f},{ny_ + r2 * math.sin(a):.1f}")
-    b.append(ink("#b07a22", [path("M" + " L".join(sp))], d=0.85, w=2.4, wob=0.15))
+    b.append(ink("#b07a22", [path("M" + " L".join(sp))], d=0.8, w=2.4, wob=0.15).replace("<g ink=", '<g solid="1" ink=', 1))
     b.append(wash("#a9763a", [ellipse(nx_ + 4, ny_ + 3, 8, 4)], d=0.4, soft=0.5))
     # loose cut ribbons beside it
     for k, (lx, ly) in enumerate(((1286, 836), (1300, 852), (1290, 868))):
