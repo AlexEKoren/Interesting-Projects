@@ -6,37 +6,19 @@ import os
 import random
 import sys
 
-import numpy as np
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from storybook import HERE, stroke, solid, wash, ink, path, ellipse, circle, svg, watercolor, backdrop
-from storybook import INKC, BLUSH, PEACH, SKY, ROSE
+from storybook import PEACH, SKY, ROSE
+from people import lock, simple_face, calm, FACE, CAP, CAP_LINES, HONEY, HONEY_D
 
-SKIN_A, SKIN_B = "#f6cbb0", "#f5c9ae"
+SKIN_A, SKIN_B = "#f5c9ac", "#f5c9ac"
 COPPER, COPPER_D = "#c56a38", "#86391a"
-HONEY, HONEY_D, HONEY_L = "#b5824f", "#74492c", "#e3bd8b"
 GREY, GREY_D = "#868d99", "#59606c"
 COCOA = "#6b4336"
 
 
 def grp(t, shapes):
     return f'<g transform="{t}">{"".join(shapes)}</g>'
-
-
-def lock(pts, w, taper=0.45):
-    """A loose strand of hair: smooth through the points, full at the root, thinning to a point."""
-    d = np.array(pts, float)
-    d = np.vstack([2 * d[0] - d[1], d, 2 * d[-1] - d[-2]])
-    t = np.linspace(1, len(d) - 2 - 1e-6, 60)
-    i = t.astype(int)
-    f = (t - i)[:, None]
-    p0, p1, p2, p3 = (d[i + k] for k in (-1, 0, 1, 2))
-    c = 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f ** 2 + (3 * p1 - p0 - 3 * p2 + p3) * f ** 3)
-    g = np.gradient(c, axis=0)
-    n = np.stack([-g[:, 1], g[:, 0]], 1) / np.hypot(*g.T)[:, None]
-    u = np.linspace(0, 1, 60)
-    h = (w / 2 * np.clip((1 - u) / taper, 0.06, 1) ** 0.8)[:, None]
-    return path("M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in np.vstack([c + n * h, (c - n * h)[::-1]])) + " Z")
 
 
 def us_full():
@@ -62,12 +44,9 @@ def us_full():
                path("M392,780 L430,780 Q440,788 456,794 Q462,802 460,808 Q424,814 392,808 Q388,794 392,780 Z")]
 
     # ------------------------------------------------ shorter: slim, long honey-brown waves, dotted midi dress
-    b_face = B(path("M227,206 Q226,226 233,241 Q242,258 253,266 Q262,271 271,266 Q282,258 291,241 Q298,226 297,206 Q293,163 262,162 Q231,163 227,206 Z"))
-    # full soft waves: parted just off centre, swept off the forehead, framing the cheeks
-    b_cap = B(path("M222,226 Q212,196 220,174 Q232,147 260,146 Q292,146 304,174 Q312,198 303,228 Q300,212 296,200 Q288,178 256,165 Q236,177 230,200 Q227,212 222,226 Z"),
-              lock([(256, 160), (238, 174), (228, 196), (222, 222), (223, 250)], 15, 0.1),
-              lock([(258, 160), (284, 170), (299, 194), (304, 222), (301, 250)], 15, 0.1))
-    b_back = path("M250,176 Q222,196 220,228 Q204,250 206,276 Q192,296 198,320 Q200,334 214,338 L300,338 Q318,330 317,306 Q326,282 318,258 Q322,230 306,206 Z")
+    b_face = B(FACE)
+    b_cap = B(CAP)
+    b_back = path("M250,176 Q226,196 226,228 Q214,250 216,276 Q206,296 210,316 Q212,332 220,338 L300,338 Q318,330 317,306 Q326,282 318,258 Q322,230 306,206 Z")
     b_lock = "".join(lock(q, w, 0.35) for q, w in (
         ([(230, 214), (220, 242), (227, 268), (212, 296), (221, 324), (211, 350), (219, 374)], 23),
         ([(234, 226), (234, 252), (241, 276), (230, 302), (238, 328), (229, 352), (234, 368)], 15),
@@ -93,15 +72,11 @@ def us_full():
         for c in range(16):
             dots.append(circle(round(146 + c * 12 + (r % 2) * 6 + rnd.uniform(-1.4, 1.4), 1),
                                round(326 + r * 12.6 + rnd.uniform(-1.4, 1.4), 1), 1.9))
-    grin = "M{x0},{y} Q{cx},{y1} {x1},{y} Q{x2},{y2} {cx},{y2} Q{x3},{y2} {x0},{y} Z"
-    a_grin = A(path(grin.format(x0=347, x1=383, cx=365, y=146, y1=152, x2=378, x3=352, y2=162)))
-    b_grin = B(path("M247.5,239 Q263,244 278.5,239 Q274,250 263,250.4 Q252,250 247.5,239 Z"))
-
     res = {"afull": [a_face, a_ears, a_hair, a_neck, shirt, jacket, sleeve, trousers] + a_shoes,
            "ahair": [a_hair], "aface": [a_face], "shirt": [shirt], "sleeve": [sleeve], "jack": [jacket, sleeve],
            "bface": [b_face], "bcap": [b_cap], "bhair": [b_cap, b_lock], "bback": [b_back], "barm": [b_arm, b_hand],
            "bbody": [b_chest, dress, b_legs] + b_shoes, "dress": [dress, straps], "dots": dots,
-           "ahand": [a_hand], "grin": [a_grin, b_grin], "ashoe": a_shoes, "bshoe": b_shoes}
+           "ahand": [a_hand], "ashoe": a_shoes, "bshoe": b_shoes}
     b = [f'<g reserve="{k}">{"".join(v)}</g>' for k, v in res.items()]
     BFRONT = "bface,bhair,bback,barm,bbody,ahand"
     ko = lambda s: f'keepout="{s}" dry="0"'
@@ -113,12 +88,12 @@ def us_full():
     T = dict(wob=0.1, edge=0.8, gran=0.2)
     # ---- taller
     b.append(wash(SKIN_A, [a_ears, a_neck], d=0.8, extra=ko(f"aface,ahair,jack,{BFRONT}"), **T))
-    b.append(wash(SKIN_A, [a_face], d=0.75, extra=ko("ahair,grin,bhair,bback,bface"), **T))
+    b.append(wash(SKIN_A, [a_face], d=0.75, extra=ko("ahair,bhair,bback,bface"), **T))
     b.append(wash("#c98b6a", [path("M342,172 Q370,200 392,172 L392,192 Q368,210 344,192 Z")], d=0.35, soft=0.3,
                   wob=0.1, extra=ko(f"aface,jack,{BFRONT}")))
     # a little copper stubble along the jaw
     b.append(wash("#c9814f", [A(path("M324,138 Q330,168 350,177 Q365,183 380,177 Q400,168 406,138 Q396,150 384,141 Q365,134 346,141 "
-                                     "Q334,150 324,138 Z"))], d=0.26, soft=0.35, wob=0.1, extra=ko("grin,bhair,bback,bface")))
+                                     "Q334,150 324,138 Z"))], d=0.26, soft=0.35, wob=0.1, extra=ko("bhair,bback,bface")))
     b.append(wash(COPPER, [a_hair], d=0.82, extra=ko("bhair,bback"), **T))
     b.append(wash(COPPER_D, [A(path("M318,112 Q309,92 314,78 Q322,86 320,108 Z"), path("M412,112 Q421,96 416,82 Q406,88 410,108 Z"))],
                   d=0.35, soft=0.4, wob=0.1, extra='dry="0"'))
@@ -161,46 +136,19 @@ def us_full():
                        d=0.55, w=1.6, wob=0.05)))
     b.append(wash("#d9a441", [stroke("M303,384 L309,397", 3.5)], d=0.9, wob=0.02, extra='dry="0"'))
     b.append(wash(SKIN_A, [a_hand], d=0.85, extra=ko("barm"), **T))
-    b.append(wash(SKIN_B, [b_face], d=0.72, extra=ko("bcap,bhair,grin"), **T))
-    b.append(wash(HONEY, [b_cap], d=0.85, extra=ko("glow"), **T))
-    b.append(wash(HONEY, [b_lock], d=0.85, extra=ko("bcap,glow"), **T))
-    b.append(wash(HONEY, [b_cap, b_lock], d=0.25, wob=0.1, extra=ko("glow")))
-    b.append(wash(HONEY_L, [b_cap, b_lock], d=0.6, wob=0.1, extra='dry="0"'))
-    b.append(wash(HONEY_D, [B(path("M222,226 Q214,200 222,180 Q226,200 226,232 Z"), path("M303,228 Q311,200 303,180 Q300,204 299,232 Z")),
-                            ellipse(226, 262, 12, 22), ellipse(308, 262, 11, 22)], d=0.3, soft=0.5, wob=0.1, extra=ko("bface")))
-    b.append(solid(ink(HONEY_D, [B(path("M256,164 Q257,155 262,147 M253,162 Q234,172 224,198 M256,164 Q290,174 302,206 M248,156 Q230,164 222,184 M272,154 Q294,162 304,186")),
-                                 path("M227,226 Q217,246 222,268 Q209,294 216,322 Q207,344 213,360 M236,240 Q237,258 238,276 Q228,302 234,328 Q227,346 230,360 "
-                                      "M215,250 Q208,270 208,288 Q200,308 203,328 M318,236 Q318,254 310,272 Q314,298 303,324 Q307,344 302,360 "
-                                      "M309,244 Q304,262 299,280 Q302,304 294,330 M325,258 Q320,280 324,302")],
-                       d=0.4, w=1.6, wob=0.1)))
+    b.append(wash(SKIN_B, [b_face], d=0.72, extra=ko("bcap,bhair"), **T))
+    b.append(wash(HONEY, [b_cap, b_lock], d=0.85, extra='dry="0"', **T))
+    b.append(solid(ink(HONEY_D, [B(CAP_LINES), path("M226,232 Q216,252 222,272 Q209,296 216,322 Q207,344 213,358 M318,238 Q318,256 310,274 Q314,298 303,324 "
+                                                     "Q307,344 302,358")], d=0.4, w=1.7, wob=0.1)))
     b.append(wash("#e8dcc6", b_shoes, d=0.75, wob=0.08, edge=1.5, extra='dry="0"'))
     b.append(solid(ink("#a08a6c", [path("M197,777 Q206,782 216,777 M242,777 Q251,782 261,777")], d=0.8, w=4, wob=0.05)))
-    b.append(solid(ink("#c8922e", [B(circle(228, 247, 4))], d=0.95, w=2.4, wob=0.03)))
     b.append(solid(ink("#c08462", [path("M236,303 Q246,306 254,303 M268,303 Q278,306 287,304")], d=0.4, w=1.5, wob=0.05)))
 
-    # ---- faces: same dot-eye family as the rest of the book, with real grins
-    def face(G, cx, ey, ex, by, ny, grin_shape, brow, bw):
-        eyes = [G(ellipse(cx - ex, ey, 4.2, 5.6), ellipse(cx + ex, ey, 4.2, 5.6))]
-        b.append(wash(BLUSH, [G(ellipse(cx - ex - 8, ey + 18, 10, 7), ellipse(cx + ex + 8, ey + 18, 10, 7))], d=0.42, soft=0.5, extra=ko("grin")))
-        b.append(wash("#2a1f1c", eyes, d=1.0, wob=0.03, edge=0.3, extra=ko("glint")))
-        b.append(solid(ink(brow, [G(path(f"M{cx - ex - 9},{by + 2} Q{cx - ex},{by - 5} {cx - ex + 9},{by} "
-                                        f"M{cx + ex - 9},{by} Q{cx + ex},{by - 5} {cx + ex + 9},{by + 2}"))], d=0.75, w=bw, wob=0.05)))
-        b.append(solid(ink("#c07a58", [G(path(f"M{cx - 5},{ny} Q{cx},{ny + 5} {cx + 5},{ny}"))], d=0.7, w=2.4, wob=0.04)))
-        b.append(solid(ink("#a8473f", [f'<g fill="none">{grin_shape}</g>'], d=0.85, w=2.6, wob=0.03)))
-    glow = [B(path("M238,168 Q230,176 226,190"), path("M280,160 Q294,168 301,184"), circle(228, 247, 4)), path("M220,276 Q213,292 215,306 M313,284 Q314,298 307,312 M238,290 Q232,304 235,318")]
-    b.insert(0, f'<g reserve="glow"><g fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round">{"".join(glow)}</g></g>')
-    b.insert(0, '<g reserve="glint">' + A(circle(349, 114, 1.5), circle(384, 114, 1.5)) + B(circle(248, 214.4, 2), circle(281.5, 214.4, 2), circle(244.4, 220, 1), circle(277.9, 220, 1)) + '</g>')
-    face(A, 365, 116, 18, 101, 134, a_grin, "#b3642f", 3.6)
-    # hers: bright wide eyes with lashes, soft full brows, a tiny nose, a warm rosy smile
-    b.append(wash("#ef8f86", [B(ellipse(238, 233, 11, 8), ellipse(287, 233, 11, 8))], d=0.4, soft=0.6, extra=ko("grin,bhair")))
-    b.append(wash("#2f2119", [B(ellipse(246, 216.5, 4.6, 5.8), ellipse(279.5, 216.5, 4.6, 5.8))], d=1.0, wob=0.02, edge=0.2, extra=ko("glint")))
-    b.append(solid(ink("#2f2119", [B(path("M239.5,214.5 Q244.5,208.5 251.5,212.5 M240,214 L236.8,212.6 "
-                                          "M274,212.5 Q281,208.5 286,214.5 M285.5,214 L288.7,212.6"))], d=0.9, w=1.7, wob=0.02)))
-    b.append(solid(ink("#6d472e", [B(path("M236.5,203.5 Q243.5,198 253.5,201 M272,201 Q282,198 289,203.5"))], d=0.75, w=3.3, wob=0.03)))
-    b.append(solid(ink("#c98262", [B(path("M258.5,228.5 Q259,231 262.8,231.6 Q266.6,231 267,228.5"))], d=0.65, w=1.9, wob=0.02)))
-    b.append(wash("#d0776c", [B(path("M245,237.3 Q254,238.6 259,239.8 Q263,240.9 267,239.8 Q272,238.6 281,237.3 Q276,253 263,253.6 Q250,253 245,237.3 Z"))], d=0.62, wob=0.02,
-                  edge=0.3, extra=ko("grin")))
-    b = [x.replace("<g ", '<g hue="0.15" uneven="0.45" ', 1) for x in b]      # hair and skin are split over layers: keep their hues together
+    # ---- faces: the same simple face as everywhere else in the book
+    ga, fa = simple_face(A, cx=365, ey=117, dx=18, brow="#b3642f", smile=13, keep="bhair,bface", lip=146)
+    gb, fb = simple_face(B, keep="bhair")
+    b.insert(0, f'<g reserve="glint">{ga}{gb}</g>')
+    b = calm(b + fa + fb)
     return svg(W, H, "".join(b))
 
 
