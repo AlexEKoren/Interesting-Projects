@@ -16,7 +16,7 @@ LEFT = [
     M("ag_sun", "L", -110, -110, 340, -8, "under"),
     M("ag_waymo", "L", 10, 292, 150, -4, cap="first Waymo!", cx=62, cy=468, cr=-6),
     M("ag_icecream", "L", 172, 226, 92, 8),
-    M("sb:ag_cali_paddle", "L", -14, 560, 304, 0, "under", cap="fetch!", cx=226, cy=566, cr=-8),
+    M("sb:ag_cali_paddle", "L", -6, 560, 296, 0, "under", cap="fetch!", cx=20, cy=600, cr=-8),
     M("ag_trail14", "L", 552, 118, 180, -6, "under"),
     M("jan_sneakers", "L", 520, 120, 54, -10, cap="14 miles!", cx=598, cy=104, cr=-6),
     M("motif_aug_1", "L", 590, 34, 40, -14),

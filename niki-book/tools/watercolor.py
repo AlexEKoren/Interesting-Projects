@@ -169,7 +169,7 @@ def render(svg_path, out_path, width, seed=7, loose=None):
         # pigment pools at the drying edge (not where it stayed wet)
         inner = gaussian_filter(foot, 9 * s)
         rim = np.clip(foot - inner, 0, 1) * edge_k * (0 if soft > 0 else 1) * (1 - wet)
-        uneven = 1 + (0.32 + 0.12 * L) * N(70) + 0.12 * N(18)
+        uneven = 1 + (0.32 + 0.12 * L) * float(a.get("uneven", 1)) * N(70) + 0.12 * N(18)
         density = foot * tone * dens * uneven + rim * dens * 0.9
 
         if soft == 0 and L > 0 and a.get("dry", "1") != "0":
@@ -187,7 +187,7 @@ def render(svg_path, out_path, width, seed=7, loose=None):
         density = np.clip(density, 0, 1.0)
 
         # wet-in-wet: the hue drifts within a wash
-        col2 = shift_hue(col, lr.choice([-1, 1]) * 0.045)
+        col2 = shift_hue(col, lr.choice([-1, 1]) * 0.045 * float(a.get("hue", 1)))
         t = (np.clip(N(60) + 0.5, 0, 1) * 0.7 * L)[..., None]
         colmap = col * (1 - t) + col2 * t
         canvas *= 1 - density[..., None] * (1 - colmap)
