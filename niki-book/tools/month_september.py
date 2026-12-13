@@ -1,5 +1,5 @@
-"""September spread: the birthday month.
-
+"""September spread (the birthday month): a centrepiece on each page with the words down both sides: the balloons, tied to
+Fire Island, and the clocktower at midnight, under one long birthday banner.
 usage (from niki-book/): python3 tools/month_september.py && node tools/render.js pages/september.html out/september
 """
 import os
@@ -8,34 +8,32 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_months import build_variant  # noqa: E402
 
-M = lambda src, page, x, y, w, rot=0, z="over", **kw: dict(src=src, page=page, x=x, y=y, w=w, rot=rot, z=z, **kw)
 PNG = "../art/png/"
+BLANK = PNG + "blank.png"
 
-LEFT = [
-    M(PNG + "sb_sepm_confetti_l.png", "L", 0, 0, 768, 0, "under"),
-    M(PNG + "sb_sepm_bunting.png", "L", 0, 0, 1536, 0, "under"),
-    M("sepm_balloons", "L", 18, 150, 250, -3),
-    M("sepm_fireisland", "L", -16, 626, 322, 0, "under", cap="fire island", cx=60, cy=664, cr=-6),
-    M("sep_umbrella_hi", "L", 640, 140, 96, 6),
-    M("sepm_honey", "L", 652, 292, 62, -6),
-    M("motif_sep_2", "L", 248, 520, 34, 18),
-]
-RIGHT = [
-    M(PNG + "sb_sepm_confetti_r.png", "R", 0, 0, 768, 0, "under"),
-    M(PNG + "sb_sepm_bunting.png", "R", -768, 0, 1536, 0, "under"),
-    M("sep_cake_hi", "R", 524, 112, 236, 3),
-    M("sepm_tower", "R", 536, 360, 236, 0, "under", cap="blood on the clocktower", cx=572, cy=804, cr=-4),
-    M("sepm_tuna", "R", 450, 330, 66, -12),
-    M("sep_ring_hi", "R", 470, 560, 56, 8),
-    M(PNG + "sb_sepm_trail.png", "R", 0, 0, 768, 0, "under"),
-    M("jan_sneakers", "R", 500, 826, 74, -8, cap="birthday-week miles", cx=360, cy=916, cr=-3),
-    M("sepm_balloon", "R", 708, 846, 54, 8),
-    M("motif_sep_1", "R", 92, 870, 40, -10), M("motif_sep_3", "R", 718, 600, 34, -12),
-]
 
-OVR = {"manual": LEFT + RIGHT, "head": "left:300px; top:118px",
-       "colL": "left:300px; top:258px; width:404px; height:640px",
-       "colR": "left:84px; top:128px; width:436px; height:770px"}
+def M(src, page, x, y, w, rot=0, z="over", **kw):
+    return dict(src=src, page=page, x=x, y=y, w=w, rot=rot, z=z, **kw)
+
+
+def note(page, text, x, y, r=-3):
+    return M(BLANK, page, x, y, 1, cap=text, cx=x, cy=y, cr=r)
+
+
+ART = [
+    M(PNG + "sb_sepm_bunting.png", "L", 0, 0, 1536, 0, "under"), M(PNG + "sb_sepm_bunting.png", "R", -768, 0, 1536, 0, "under"),
+    M("sepm_fireisland", "L", 200, 628, 350, 0, "under", css="-webkit-mask-image:linear-gradient(to right, transparent, #000 22%)"), M("sepm_balloons", "L", 248, 172, 272, 0), note("L", "fire island", 286, 664, -5),
+    M("sepm_honey", "L", 82, 424, 92, -6), M("sep_umbrella_hi", "L", 40, 790, 170, -3), M("motif_sep_2", "L", 620, 452, 54, 14),
+    M("motif_sep_1", "L", 636, 800, 52, 10),
+    M("sepm_tower", "R", 186, 196, 396, 0, "under"), note("R", "blood on the clocktower", 300, 916, -3),
+    M("sep_cake_hi", "R", 30, 350, 206, -3), M("sepm_tuna", "R", 80, 832, 100, -8),
+    M("sep_ring_hi", "R", 590, 424, 116, 5), M("jan_sneakers", "R", 600, 800, 104, -8), note("R", "birthday-week miles", 580, 876, -4),
+    M("sepm_balloon", "R", 496, 118, 44, 10),
+]
+OVR = {"manual": ART, "head": "left:226px; top:106px", "fs": 15.5,
+       "css": ".block .date { letter-spacing: .12em; white-space: nowrap; } .block .date .dow { letter-spacing: .1em; }",
+       "blocks": [("L", 30, 226, 212), ("L", 30, 536, 206), ("L", 546, 226, 206), ("L", 568, 560, 190),
+                  ("R", 30, 116, 214), ("R", 30, 600, 206), ("R", 560, 180, 194), ("R", 544, 580, 192)]}
 
 if __name__ == "__main__":
     build_variant("september", OVR, "september")

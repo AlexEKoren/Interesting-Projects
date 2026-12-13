@@ -1,5 +1,6 @@
-"""March spread: the month as a travel map (Ghent -> a New York rooftop -> Seattle -> Santa Barbara).
-Run from niki-book/:  python3 art/month_march.py && python3 tools/month_march.py && node tools/render.js pages/march.html out/march
+"""March spread: the month as a travel map, with the road wandering between the stops and the words in among them:
+the farm, a New York rooftop, over the top to Seattle, then down the coast to Santa Barbara.
+usage (from niki-book/): python3 tools/month_march.py && node tools/render.js pages/march.html out/march
 """
 import os
 import sys
@@ -7,34 +8,38 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_months import build_variant  # noqa: E402
 
-MAP = "../art/png/sb_ma_map.png"
-R = 768   # spread x -> right-page x
-M = lambda src, page, x, y, w, rot=0, z="over", **kw: dict(src=src, page=page, x=x, y=y, w=w, rot=rot, z=z, **kw)
+PNG = "../art/png/"
+BLANK = PNG + "blank.png"
 
-LEFT = [
-    M(MAP, "L", 0, 0, 1536, 0, "under"),
-    M("../art/png/sb_ma_ghent.png", "L", 6, 300, 280, 0, cap="ghent", cx=24, cy=272, cr=-5),
-    M("feb_horse", "L", 150, 560, 96, -3, cap="a peppermint for the horse", cx=60, cy=664, cr=-4),
-    M("mar_sketchbook", "L", 26, 694, 104, -8),
-    M("sb:fill_mar_l", "L", 340, 612, 380, 1.5, "under", cap="dancing on the roof", cx=560, cy=900, cr=-3),
-    M("../art/png/sb_ma_sushi.png", "L", 10, 818, 262, -4, cap="sushi boat omakase!", cx=76, cy=932, cr=-3),
-    M("jan_sneakers", "L", 620, 150, 60, -8, cap="half marathon!", cx=560, cy=196, cr=-4),
-    M("motif_mar_3", "L", 234, 172, 30, 12), M("motif_mar_1", "L", 214, 236, 26, -10),
-    M("motif_mar_2", "L", 722, 520, 22, 0),
+
+def M(src, page, x, y, w, rot=0, z="over", **kw):
+    return dict(src=src, page=page, x=x, y=y, w=w, rot=rot, z=z, **kw)
+
+
+def note(page, text, x, y, r=-3):
+    return M(BLANK, page, x, y, 1, cap=text, cx=x, cy=y, cr=r)
+
+
+ART = [
+    M(PNG + "sb_ma_map.png", "L", 0, 0, 1536, 0, "under"), M(PNG + "sb_ma_map.png", "R", -768, 0, 1536, 0, "under"),
+    M("sb:ma_ghent", "L", 392, 36, 358, 0), note("L", "ghent", 700, 344, -4),
+    M("feb_horse", "L", 590, 350, 124, -3), note("L", "a peppermint for the horse", 530, 460, -3),
+    M("sb:fill_mar_l", "L", 10, 500, 400, 1, "under"), note("L", "dancing on the roof", 60, 792, -3),
+    M("jan_sneakers", "L", 598, 738, 70, -8), note("L", "half marathon!", 436, 712, -5),
+    M("sb:ma_sushi", "L", 130, 808, 300, -3), note("L", "sushi boat omakase!", 480, 906, -3),
+    M("motif_mar_3", "L", 60, 392, 34, 12),
+    M("ma_plane", "R", 226, -4, 128, -5), note("R", "business class!", 400, 48, -2),
+    M("mar_sketchbook", "R", 368, 104, 140, -6),
+    M("mar_spa", "R", 372, 260, 120, 4), M("sb:ma_market", "R", 500, 214, 176, -2), M("sb:ma_needle", "R", 690, 188, 66, 0),
+    note("R", "seattle", 590, 186, -4),
+    M("sb:ma_cali", "R", 56, 434, 222, 0, flip=True), note("R", "hi, Cali!", 250, 418, -6),
+    M("sb:fill_mar_r", "R", 296, 700, 464, -1, "under"), note("R", "santa barbara", 560, 920, -3),
+    M("sb:ma_tacos", "R", 90, 836, 150, 4),
+    M("motif_mar_1", "R", 690, 480, 34, 8), M("motif_mar_1", "R", 656, 500, 26, -10),
 ]
-RIGHT = [
-    M(MAP, "R", -R, 0, 1536, 0, "under", cap="business class!", cx=1150 - R, cy=40, cr=-2),
-    M("ma_plane", "R", 1004 - R, -2, 120, -6),
-    M("../art/png/sb_ma_market.png", "R", 548, 214, 128, -2, cap="seattle", cx=560, cy=186, cr=-4),
-    M("../art/png/sb_ma_needle.png", "R", 690, 186, 56, 0),
-    M("sb:ma_cali", "R", 552, 346, 178, 0, cap="hi, Cali!", cx=492, cy=372, cr=-8),
-    M("mar_spa", "R", 1324 - R, 500, 124, 4),
-    M("sb:fill_mar_r", "R", 840 - R, 712, 440, -1.5, "under", cap="santa barbara", cx=1300 - R, cy=800, cr=-6),
-    M("../art/png/sb_ma_tacos.png", "R", 372, 866, 112, 4),
-    M("motif_mar_1", "R", 1500 - R, 560, 26, 10), M("motif_mar_3", "R", 1310 - R, 650, 30, -14),
-    M("motif_mar_2", "R", 1490 - R, 760, 22, 0),
-]
+OVR = {"manual": ART, "head": "left:50px; top:64px", "fs": 17,
+       "blocks": [("L", 50, 184, 326), ("L", 436, 536, 310), ("R", 84, 106, 280), ("R", 64, 272, 300), ("R", 316, 466, 340), ("R", 64, 664, 236)]}
 
 if __name__ == "__main__":
-    build_variant("march", {"manual": LEFT + RIGHT}, "march")
-    print("wrote pages/march.html")
+    build_variant("march", OVR, "march")
+    print("wrote march")

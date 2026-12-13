@@ -65,7 +65,7 @@ def march_map():
     rnd = random.Random(8)
     b = []
     # ---------------------------------------------------------------- compass rose, top-left
-    cx, cy, r = 112, 108, 54
+    cx, cy, r = 328, 100, 38
     b.append(wash("#f3e3c2", [circle(cx, cy, r + 6)], d=0.35, soft=0.4))
     b.append(ink("#a77a56", [circle(cx, cy, r), circle(cx, cy, r - 8)], d=0.45, w=2, wob=0.2))
     b.append(wash("#c0603a", [path(f"M{cx},{cy - r - 14} L{cx + 12},{cy} L{cx},{cy} Z"), path(f"M{cx},{cy + r + 14} L{cx - 12},{cy} L{cx},{cy} Z"),
@@ -74,12 +74,12 @@ def march_map():
     b.append(wash("#e9b98e", [path(f"M{cx},{cy - r - 14} L{cx - 12},{cy} L{cx},{cy} Z"), path(f"M{cx},{cy + r + 14} L{cx + 12},{cy} L{cx},{cy} Z"),
                               path(f"M{cx - r - 14},{cy} L{cx},{cy + 12} L{cx},{cy} Z"), path(f"M{cx + r + 14},{cy} L{cx},{cy - 12} L{cx},{cy} Z")],
                   d=0.6, wob=0.12))
-    diag = [path(f"M{cx + 38 * math.cos(a):.1f},{cy + 38 * math.sin(a):.1f} L{cx + 7 * math.cos(a + 1.2):.1f},{cy + 7 * math.sin(a + 1.2):.1f} "
+    diag = [path(f"M{cx + 27 * math.cos(a):.1f},{cy + 27 * math.sin(a):.1f} L{cx + 7 * math.cos(a + 1.2):.1f},{cy + 7 * math.sin(a + 1.2):.1f} "
                  f"L{cx + 7 * math.cos(a - 1.2):.1f},{cy + 7 * math.sin(a - 1.2):.1f} Z") for a in [math.pi / 4 + i * math.pi / 2 for i in range(4)]]
     b.append(wash("#7fa6c0", diag, d=0.6, wob=0.12))
     b.append(wash("#c0603a", [circle(cx, cy, 5)], d=0.9, wob=0.05))
     # a peppermint for the horse
-    px, py = 132, 604
+    px, py = 560, 424
     b.append(wash("#fbf3ee", [circle(px, py, 12)], d=0.3, edge=1.6, wob=0.1))
     b.append(wash("#d9433b", [path(f"M{px},{py} L{px + 12 * math.cos(a):.1f},{py + 12 * math.sin(a):.1f} "
                                    f"A12,12 0 0,1 {px + 12 * math.cos(a + 0.6):.1f},{py + 12 * math.sin(a + 0.6):.1f} Z")
@@ -90,13 +90,13 @@ def march_map():
                              path(f"M{px - 12},{py} L{px - 22},{py - 7} L{px - 20},{py + 7} Z"),
                              path(f"M{px + 12},{py} L{px + 22},{py - 7} L{px + 20},{py + 7} Z")], d=0.5, w=1.4, wob=0.1))
     # ---------------------------------------------------------------- the New York harbour, bottom-left corner
-    sea = "M0,790 Q70,770 150,800 Q240,832 300,880 Q330,912 318,960 L0,960 Z"
+    sea = "M0,846 Q110,826 240,844 Q400,868 540,840 Q640,822 716,846 Q744,880 730,960 L0,960 Z"
     b.append(wash(SEA, [path(sea)], d=0.5, edge=1.3, wob=0.7, gran=0.15, extra='dry="0"'))
-    b.append(wash(SEA_D, [path("M0,860 Q90,840 170,880 Q230,910 240,960 L0,960 Z")], d=0.2, soft=0.7, wob=0.7, extra='dry="0"'))
-    waves = " ".join(f"M{x},{y} q8,-7 16,0 q8,7 16,0" for x, y in ((24, 820), (210, 852), (40, 930), (150, 940), (262, 920)))
+    b.append(wash(SEA_D, [path("M0,900 Q160,880 330,900 Q520,918 700,892 L716,960 L0,960 Z")], d=0.2, soft=0.7, wob=0.7, extra='dry="0"'))
+    waves = " ".join(f"M{x},{y} q8,-7 16,0 q8,7 16,0" for x, y in ((30, 872), (90, 926), (500, 880), (600, 926), (650, 870), (420, 936)))
     b.append(ink("#4f8fb4", [path(waves)], d=0.55, w=2.4, wob=0.3))
     # ---------------------------------------------------------------- Seattle: hills, evergreens, a needle tower, rain
-    b.append(wash("#cfe0c4", [path("M1300,330 Q1350,270 1410,300 Q1460,250 1530,284 L1536,340 L1300,340 Z")], d=0.45, soft=0.35))
+    b.append(wash("#cfe0c4", [path("M1210,366 Q1290,290 1390,310 Q1460,250 1530,284 L1536,370 L1210,372 Z")], d=0.45, soft=0.35))
     b.append(wash("#b8c7dc", [path("M1320,300 L1370,232 L1404,268 L1440,214 L1500,290 Z")], d=0.45, wob=0.3))  # the mountain
     b.append(wash("#fbfbfd", [path("M1430,226 L1440,214 L1452,230 L1446,236 L1438,228 Z")], d=0.2, wob=0.1))
     # rain cloud over Seattle
@@ -106,25 +106,23 @@ def march_map():
              ((1334, 112), (1356, 128), (1380, 110), (1402, 132), (1424, 114), (1346, 150), (1392, 158), (1440, 146))]
     b.append(wash("#7fb0d2", drops, d=0.75, wob=0.05))
     # ---------------------------------------------------------------- the route
-    walk1 = [(262, 540), (282, 586), (306, 628), (322, 672)]                          # Ghent -> the rooftop
-    flight = [(704, 642), (746, 610), (770, 520), (782, 380), (790, 240), (806, 120), (850, 54), (960, 30), (1100, 26),
-              (1230, 34), (1320, 52), (1372, 84)]                                                    # take off, fly over the top
+    walk1 = [(452, 350), (456, 400), (420, 446), (352, 474), (300, 500)]                          # Ghent -> the rooftop
+    flight = [(424, 510), (560, 504), (690, 498), (762, 440), (796, 300), (806, 160), (850, 60), (960, 28), (1100, 26), (1230, 36), (1312, 62)]
     # (the flight lands in the rain cloud, then the walk resumes below Seattle)
-    walk2 = [(1414, 344), (1462, 340), (1502, 354), (1519, 400), (1520, 480), (1508, 560), (1470, 640), (1400, 700), (1316, 742), (1290, 760)]  # around Cali, down the coast
+    walk2 = [(1392, 388), (1462, 424), (1512, 500), (1500, 590), (1440, 648), (1370, 672), (1318, 690)]   # past Cali, down the coast
     b.append(dotted(ink(PATH_C, [path(smooth_open(walk1)), path(smooth_open(walk2))], d=0.8, w=5, wob=0.15)))
     b.append(dotted(ink(PATH_C, [path(smooth_open(flight))], d=0.75, w=3.4, wob=0.15), dash="12 10"))
     # stop rings
-    rings = [(262, 540), (322, 672), (1414, 344), (1290, 760)]
+    rings = [(452, 350), (300, 500), (1392, 388), (1318, 690)]
     b.append(ink(PATH_C, [circle(x, y, 7) for x, y in rings], d=0.75, w=2.6, wob=0.1))
     # half-marathon loop beside the title: 13.1 miles round and round
-    loop = [(520, 176)] + [(630 + 76 * math.cos(t), 132 + 44 * math.sin(t)) for t in [math.pi * (0.9 + i * 0.18) for i in range(12)]]
+    loop = [(520, 782)] + [(630 + 76 * math.cos(t), 738 + 44 * math.sin(t)) for t in [math.pi * (0.9 + i * 0.18) for i in range(12)]]
     b.append(dotted(ink("#b89a86", [path(smooth_open(loop))], d=0.8, w=4.5, wob=0.15)))
-    b.append(ink("#6b4a36", [path("M700,150 L700,108")], d=0.8, w=2.4, wob=0.05))
-    b.append(wash("#c0603a", [path("M701,108 L726,116 L701,126 Z")], d=0.85, wob=0.1))
+    b.append(ink("#6b4a36", [path("M706,752 L706,710")], d=0.8, w=2.4, wob=0.05))
+    b.append(wash("#c0603a", [path("M707,710 L732,718 L707,728 Z")], d=0.85, wob=0.1))
     # ---------------------------------------------------------------- trees, birds, soft ground
-    spots = [(48, 560, 0.7), (64, 578, 0.5), (226, 640, 0.7), (244, 656, 0.5), (720, 760, 0.8), (736, 780, 0.6),
-             (1322, 484, 0.7), (1324, 620, 0.7), (1344, 636, 0.5),
-             (1520, 640, 0.6), (1500, 900, 0.7), (1520, 920, 0.5), (812, 930, 0.6), (300, 360, 0.6), (210, 230, 0.6)]
+    spots = [(24, 452, 0.7), (40, 470, 0.5), (726, 396, 0.7), (742, 412, 0.5), (440, 800, 0.7), (456, 812, 0.5), (736, 610, 0.6),
+             (1196, 420, 0.6), (1510, 396, 0.7), (1060, 620, 0.7), (1078, 634, 0.5), (1500, 690, 0.7), (1480, 676, 0.5), (800, 820, 0.6), (812, 640, 0.6)]
     tops, trunks = [], []
     for x, y, s in spots:
         t, k = tree(x, y, s * 1.2)
@@ -132,7 +130,7 @@ def march_map():
         trunks.append(k)
     b.append(wash("#86b373", tops, d=0.6, wob=0.2, gran=0.15))
     b.append(wash("#8a6a52", trunks, d=0.7, wob=0.1))
-    birds = " ".join(f"M{x - 8},{y} q4,-6 8,0 q4,-6 8,0" for x, y in ((420, 40), (442, 54), (1250, 120), (1272, 108), (238, 300)))
+    birds = " ".join(f"M{x - 8},{y} q4,-6 8,0 q4,-6 8,0" for x, y in ((270, 40), (292, 54), (1300, 150), (1322, 138), (1180, 660)))
     b.append(ink("#6b5a52", [path(birds)], d=0.6, w=2, wob=0.15))
     return svg(W, H, "".join(b))
 

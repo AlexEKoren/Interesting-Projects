@@ -1,5 +1,5 @@
-"""May spread: drawings that play with the page (guitar off the edge, a tipped-over compliment jar, a curtain
-over the right page, a ladybug's footprints).
+"""May spread: the pictures run down the middle of the book. Springsteen's guitar and the moving boxes on one side of the gutter,
+the Broadway curtain and the rooftop grill on the other, with the words on the outside edges.
 usage (from niki-book/): python3 tools/month_may.py && node tools/render.js pages/may.html out/may
 """
 import os
@@ -8,31 +8,34 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_months import build_variant  # noqa: E402
 
-M = lambda src, page, x, y, w, rot=0, z="over", **kw: dict(src=src, page=page, x=x, y=y, w=w, rot=rot, z=z, **kw)
-P = lambda k: f"../art/png/sb_{k}.png"
+PNG = "../art/png/"
+BLANK = PNG + "blank.png"
 
-LEFT = [
-    M("mm_guitar", "L", -170, 150, 440, 8, "under"),                  # bleeding in from the left edge
-    M("mm_notes", "L", 168, 0, 112, 6, "under"),                     # notes floating up out of it
-    M("motif_aug_3", "L", 594, 30, 110, 8),                           # the sun over the roof
-    M("mm_boxes", "L", 6, 586, 262, -2, cap="moving day!", cx=196, cy=560, cr=-6),   # the big move (May 15)
-    M(P("mm_ladytrail"), "L", 0, 0, 768, 0, "under"),
-    M("motif_may_1", "L", 688, 728, 42, 24, cap="a ladybug landed!", cx=540, cy=730, cr=-4),
-    M("motif_may_2", "L", 470, 120, 46, -12), M("motif_may_2", "L", 520, 168, 30, 16), M("motif_may_2", "L", 30, 470, 40, 8),
-    M("motif_may_3", "L", 690, 210, 28, -16),
+
+def M(src, page, x, y, w, rot=0, z="over", **kw):
+    return dict(src=src, page=page, x=x, y=y, w=w, rot=rot, z=z, **kw)
+
+
+def note(page, text, x, y, r=-3):
+    return M(BLANK, page, x, y, 1, cap=text, cx=x, cy=y, cr=r)
+
+
+ART = [
+    M("mm_guitar", "L", 392, 96, 420, 10, "under", css="clip-path:polygon(0 0, 70% 0, 70% 42%, 100% 42%, 100% 100%, 0 100%)"), M("mm_notes", "L", 372, -6, 96, 4, "under"),
+    M("motif_may_3", "L", 420, 470, 34, -16),
+    M("mm_boxes", "L", 474, 560, 276, 2), note("L", "moving day!", 410, 604, -8),
+    M("motif_aug_3", "L", 250, 60, 92, 8),
+    M("motif_may_1", "L", 400, 800, 44, 24), note("L", "a ladybug landed!", 300, 914, -3), M("motif_may_2", "L", 424, 872, 42, -10),
+    M(PNG + "sb_mm_curtain.png", "R", 0, 0, 768, 0, "under", flip=True),
+    M("mm_ticket", "R", 168, 120, 128, -12), note("R", "a solo Broadway date", 152, 196, -5),
+    M("motif_mar_1", "R", 180, 372, 52, -8), M("mm_cloud", "R", 206, 440, 108, 4),
+    M("mm_flipgrill", "R", 142, 640, 196, -2), M("motif_sep_3", "R", 250, 548, 50, 10),
+    M("jan_sneakers", "R", 168, 884, 84, -8), M("motif_may_2", "R", 286, 886, 40, 12),
 ]
-RIGHT = [
-    M(P("mm_curtain"), "R", 0, 0, 768, 0, "under"),                  # the theatre: valance + tied-back panel
-    M("mm_ticket", "R", 532, 96, 100, -14, cap="a solo Broadway date", cx=474, cy=196, cr=-5),
-    M("motif_mar_1", "R", 556, 380, 46, 10),                          # a tulip for the Dutch breakfast
-    M("mm_cloud", "R", 540, 448, 92, -4),                             # rain in Boston
-    M("mm_flipgrill", "R", 536, 626, 170, 2),                         # rooftop grilling, flip-top grill
-    M("motif_sep_3", "R", 560, 754, 56, -8),                          # a balloon for the birthday party
-    M(P("mm_run"), "R", 0, 0, 768, 0, "under"),
-    M("jan_sneakers", "R", 418, 858, 100, -8),
-    M("motif_may_2", "R", 560, 900, 40, 12), M("motif_may_2", "R", 46, 900, 32, -18),
-]
+OVR = {"manual": ART, "head": "left:44px; top:70px", "fs": 17,
+       "blocks": [("L", 44, 192, 320), ("L", 44, 370, 320), ("L", 44, 534, 330), ("L", 44, 736, 340),
+                  ("R", 356, 100, 372), ("R", 356, 264, 372), ("R", 356, 440, 372), ("R", 356, 602, 372), ("R", 356, 764, 372)]}
 
 if __name__ == "__main__":
-    build_variant("may", {"manual": LEFT + RIGHT}, "may")
+    build_variant("may", OVR, "may")
     print("wrote may")

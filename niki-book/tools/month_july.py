@@ -1,8 +1,6 @@
-"""July spread: a James Taylor lawn concert (with a fizzled firework) in the left margin, fireworks by the title, lavender
-by the lavender-picking day, friends tubing on the Delaware, a big Napa terrace at sunset, and a film strip unspooling
-from a reel along the bottom of the right page.
-
-usage (from niki-book/): python3 art/month_july.py && python3 tools/month_july.py && node tools/render.js pages/july.html out/july
+"""July spread: the month as a strip of 70mm film. The film runs across the middle of both pages, six frames, six scenes, and the
+words sit above and below it.
+usage (from niki-book/): python3 tools/month_july.py && node tools/render.js pages/july.html out/july
 """
 import os
 import sys
@@ -10,29 +8,39 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_months import build_variant  # noqa: E402
 
-M = lambda src, page, x, y, w, rot=0, z="over", **kw: dict(src=src, page=page, x=x, y=y, w=w, rot=rot, z=z, **kw)
+PNG = "../art/png/"
+BLANK = PNG + "blank.png"
 
-LEFT = [
-    M("sb:jy_concert", "L", 0, 18, 296, 0, "under",                       # James Taylor on the lawn, by July 3/4
-      cap="fizzle…", cx=232, cy=112, cr=-8),
-    M("jy_fireworks", "L", 440, 4, 300, 0, "under"),                       # going off beside the title
-    M("jy_lavender", "L", -64, 640, 280, 16, "under",                      # picking lavender, by July 11
-      cap="picking lavender", cx=170, cy=632, cr=-6),
-    M("motif_jul_2", "L", 262, 760, 24, -8),
+
+def M(src, page, x, y, w, rot=0, z="over", **kw):
+    return dict(src=src, page=page, x=x, y=y, w=w, rot=rot, z=z, **kw)
+
+
+def note(page, text, x, y, r=-3):
+    return M(BLANK, page, x, y, 1, cap=text, cx=x, cy=y, cr=r)
+
+
+def frame(k, src, pos="50% 50%", zoom="cover"):
+    """put a picture in film frame k (0-5, three a page)"""
+    return M(src, "L" if k < 3 else "R", 10 + (k % 3) * 256, 388, 236, 0, "under",
+             css=f"width:236px; height:186px; object-fit:{zoom}; object-position:{pos}; border-radius:8px")
+
+
+ART = [
+    M(PNG + "sb_ly_film.png", "L", 0, 0, 1536, 0, "under"), M(PNG + "sb_ly_film.png", "R", -768, 0, 1536, 0, "under"),
+    frame(0, "sb:jy_concert", "50% 27%"), frame(1, "sb:jy_concert", "50% 78%"), frame(2, "jy_lavender", "50% 12%"),
+    frame(3, "sb:jy_tubing"), frame(4, "sb:jy_napa", "50% 45%"), frame(5, "jul_filmreel", zoom="contain"),
+    M("jy_fireworks", "L", 192, 0, 214, 0, "under"),
+    M("motif_jul_2", "L", 690, 800, 46, 12), M("motif_jul_2", "L", 640, 806, 42, -8), M("motif_jul_2", "L", 596, 824, 34, -18),
+    M("jy_trail", "R", 470, 226, 200, -4, "under"), M("jan_sneakers", "R", 658, 204, 64, -8), note("R", "long run!", 520, 310, -4),
+    M("jul_burrito", "R", 606, 806, 124, -6), note("R", "legendary!", 548, 908, -6),
+    note("L", "james taylor", 20, 616, -2), note("L", "picnic on the lawn", 290, 616, 1), note("L", "lavender", 560, 616, -2),
+    note("R", "tubing!", 40, 616, -2), note("R", "napa nights", 300, 616, 2), note("R", "70mm!", 600, 616, -3),
 ]
-RIGHT = [
-    M("jy_burst_small", "R", 600, 6, 150, 0, "under"),
-    M("jy_trail", "R", 452, 104, 176, -4, "under"),                       # long run tomorrow
-    M("jan_sneakers", "R", 622, 86, 56, -8, cap="long run!", cx=520, cy=96, cr=-4),
-    M("sb:jy_tubing", "R", 540, 184, 232, 0, "under",                     # tubing on the Delaware, by July 26
-      cap="delaware!", cx=600, cy=184, cr=-6),
-    M("sb:jy_napa", "R", 528, 322, 250, 0, "under",                       # a night in Napa, by July 28-30
-      cap="napa nights", cx=560, cy=596, cr=-6),
-    M("../art/png/sb_jy_film.png", "R", 0, 470, 768, 0, "under",          # reel + film unspooling, by July 31
-      cap="70mm!", cx=506, cy=720, cr=-8),
-    M("jul_burrito", "R", 548, 832, 82, -6, cap="legendary!", cx=536, cy=804, cr=-6),
-]
+OVR = {"manual": ART, "head": "left:44px; top:52px", "fs": 15.5,
+       "blocks": [("L", 44, 190, 340), ("L", 420, 42, 320), ("L", 420, 196, 320), ("L", 44, 660, 330), ("L", 420, 660, 320), ("L", 44, 800, 400),
+                  ("R", 44, 42, 330), ("R", 420, 42, 320), ("R", 44, 178, 380), ("R", 44, 648, 320), ("R", 420, 648, 320), ("R", 44, 796, 530)]}
 
 if __name__ == "__main__":
-    build_variant("july", {"manual": LEFT + RIGHT, "nmotifs": {"L": 0, "R": 0}}, "july")
+    build_variant("july", OVR, "july")
     print("wrote july")

@@ -56,6 +56,21 @@ function fitText() {
   return best;
 }
 
+function placeBlocks(spec) {
+  // every entry has its own spot: spec.blocks = [[page, x, y, width, fontSize?], ...] in entry order; y = "c300" centres it on 300
+  const entries = [...document.querySelectorAll('#pool .entry')];
+  document.documentElement.style.setProperty('--fs', spec.fs + 'px');
+  entries.forEach((e, i) => {
+    const [pg, x, y, w, fs] = spec.blocks[i], d = document.createElement('div');
+    d.className = 'col block';
+    d.style.cssText = `left:${x}px; top:${y}px; width:${w}px; height:auto; display:block;` + (fs ? `--fs:${fs}px` : '');
+    d.appendChild(e);
+    document.querySelector(pg === 'L' ? '#p1' : '#p2').appendChild(d);
+    if (String(y)[0] === 'c') d.style.top = (+y.slice(1) - d.offsetHeight / 2) + 'px';
+  });
+  return spec.fs;
+}
+
 function box(el) { return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; }
 
 function addArt(page, src, x, y, w, rot, cap, capSide, z) {
@@ -74,14 +89,16 @@ function addArt(page, src, x, y, w, rot, cap, capSide, z) {
     n.style.left = Math.max(14, Math.min(754 - n.offsetWidth, nx)) + 'px';
     return { x, y, w, h: d.offsetHeight + n.offsetHeight + 2, x2: Math.min(x, n.offsetLeft), w2: Math.max(x + w, n.offsetLeft + n.offsetWidth) };
   }
-  return { x, y, w, h: d.offsetHeight };
+  return { x, y, w, h: d.offsetHeight, el: d };
 }
 
 function manual(spec) {
   // hand-placed art: [{src, page, x, y, w, rot, z: 'under'|'over', cap, cx, cy, cr}] in page coordinates
   for (const it of spec.manual) {
     const page = document.querySelector(it.page === 'L' ? '#p1' : '#p2');
-    addArt(page, it.src, it.x, it.y, it.w, it.rot || 0, null, 0, it.z || '');
+    const im = addArt(page, it.src, it.x, it.y, it.w, it.rot || 0, null, 0, it.z || '').el.querySelector('img');
+    if (it.flip) im.style.transform = 'scaleX(-1)';
+    if (it.css) im.style.cssText += ';' + it.css;             // e.g. a clip-path or a mask, to use part of a picture
     if (it.cap) {
       const n = document.createElement('div');
       n.className = 'note'; n.innerHTML = it.cap;
@@ -169,7 +186,8 @@ async function layout() {
 
 (async () => {
   await document.fonts.ready;
-  const best = fitText();
+  const spec0 = JSON.parse(document.querySelector('#artspec').textContent);
+  const best = spec0.blocks ? placeBlocks(spec0) : fitText();
   await layout();
   document.body.dataset.fit = best ?? 'overflow';
 })();
@@ -204,6 +222,8 @@ def art_spec(m):
     nm = m.get("nmotifs", {"L": 6 if n <= 7 else 4, "R": 6 if n <= 7 else 4})
     allsrc = sorted({i["src"] for i in out} | set(fill.values()) | set(motifs))
     spec = dict(items=out, fill=fill, motifs=motifs, nmotifs=nm, all=allsrc, seed=sum(map(ord, m["key"])) * 977)
+    if m.get("blocks"):
+        spec.update(blocks=m["blocks"], fs=m.get("fs", 16))
     if m.get("manual"):
         # src may be a bare key ("jan_raccoon" -> bare), "sb:key" (with backdrop) or a path
         def msrc(k):
