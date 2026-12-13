@@ -16,9 +16,9 @@ manual = [
     dict(src=PNG + "sb_jan_beach.png", page="L", x=0, y=Y, w=768),
     dict(src=PNG + "sb_jan_palm.png", page="L", x=-96, y=196, w=270, z="over"),
     # the raccoon, face to face with the beach bag it wants
-    dict(src="jan_raccoon", page="L", x=590, y=Y + 314, w=86, rot=-3, z="over"),
+    dict(src="jan_raccoon", page="L", x=206, y=Y + 314, w=86, rot=-3, z="over"),
     # the run along the sand ends at the sneakers
-    dict(src="jan_sneakers", page="L", x=386, y=Y + 358, w=66, rot=-8, z="over"),
+    dict(src="jan_sneakers", page="L", x=656, y=Y + 358, w=66, rot=-8, z="over"),
     # --- the cold page ---
     dict(src=PNG + "sb_jan_winter.png", page="R", x=0, y=Y, w=768),
     dict(src=PNG + "sb_jan_plane.png", page="R", x=30, y=478, w=560, z="over"),
@@ -33,8 +33,8 @@ manual = [
     dict(src=STAR, page="R", x=470, y=40, w=30, rot=-12),
 ]
 BLANK = PNG + "blank.png"
-for page, cap, x, y, r in (("L", "west palm beach", 84, Y + 152, -3), ("L", "ocean swim!", 388, Y + 214, -4), ("L", "mexico", 506, Y + 218, 3),
-                           ("L", "the standoff", 622, Y + 290, -4), ("L", "WPB run", 150, Y + 356, -4),
+for page, cap, x, y, r in (("L", "west palm beach", 572, Y + 160, -3), ("L", "ocean swim!", 296, Y + 216, -4), ("L", "mexico", 106, Y + 220, 3),
+                           ("L", "the standoff", 210, Y + 288, -4), ("L", "WPB run", 420, Y + 352, -4),
                            ("R", "back to west palm!", 372, 474, -3), ("R", "wrong J! &darr;", 200, Y + 122, -3),
                            ("R", "dinner party &darr;", 452, Y + 106, 3)):
     manual.append(dict(src=BLANK, page=page, x=x, y=y, w=1, cap=cap, cx=x, cy=y, cr=r))

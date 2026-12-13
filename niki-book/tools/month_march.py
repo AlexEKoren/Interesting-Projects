@@ -27,7 +27,7 @@ RIGHT = [
     M("ma_plane", "R", 1004 - R, -2, 120, -6),
     M("../art/png/sb_ma_market.png", "R", 548, 214, 128, -2, cap="seattle", cx=560, cy=186, cr=-4),
     M("../art/png/sb_ma_needle.png", "R", 690, 186, 56, 0),
-    M("ma_cali", "R", 1394 - R, 346, 116, 0, cap="hi, Cali!", cx=1330 - R, cy=430, cr=4),
+    M("sb:ma_cali", "R", 552, 346, 178, 0, cap="hi, Cali!", cx=492, cy=372, cr=-8),
     M("mar_spa", "R", 1324 - R, 500, 124, 4),
     M("sb:fill_mar_r", "R", 840 - R, 712, 440, -1.5, "under", cap="santa barbara", cx=1300 - R, cy=800, cr=-6),
     M("../art/png/sb_ma_tacos.png", "R", 372, 866, 112, 4),

@@ -110,7 +110,7 @@ def march_map():
     flight = [(704, 642), (746, 610), (770, 520), (782, 380), (790, 240), (806, 120), (850, 54), (960, 30), (1100, 26),
               (1230, 34), (1320, 52), (1372, 84)]                                                    # take off, fly over the top
     # (the flight lands in the rain cloud, then the walk resumes below Seattle)
-    walk2 = [(1414, 344), (1452, 400), (1500, 470), (1496, 560), (1470, 640), (1400, 700), (1316, 742), (1290, 760)]  # down the coast
+    walk2 = [(1414, 344), (1462, 340), (1502, 354), (1519, 400), (1520, 480), (1508, 560), (1470, 640), (1400, 700), (1316, 742), (1290, 760)]  # around Cali, down the coast
     b.append(dotted(ink(PATH_C, [path(smooth_open(walk1)), path(smooth_open(walk2))], d=0.8, w=5, wob=0.15)))
     b.append(dotted(ink(PATH_C, [path(smooth_open(flight))], d=0.75, w=3.4, wob=0.15), dash="12 10"))
     # stop rings
@@ -123,7 +123,7 @@ def march_map():
     b.append(wash("#c0603a", [path("M701,108 L726,116 L701,126 Z")], d=0.85, wob=0.1))
     # ---------------------------------------------------------------- trees, birds, soft ground
     spots = [(48, 560, 0.7), (64, 578, 0.5), (226, 640, 0.7), (244, 656, 0.5), (720, 760, 0.8), (736, 780, 0.6),
-             (1316, 380, 0.9), (1336, 396, 0.7), (1356, 372, 0.6), (1516, 360, 0.7), (1324, 620, 0.7), (1344, 636, 0.5),
+             (1322, 484, 0.7), (1324, 620, 0.7), (1344, 636, 0.5),
              (1520, 640, 0.6), (1500, 900, 0.7), (1520, 920, 0.5), (812, 930, 0.6), (300, 360, 0.6), (210, 230, 0.6)]
     tops, trunks = [], []
     for x, y, s in spots:
@@ -135,26 +135,6 @@ def march_map():
     birds = " ".join(f"M{x - 8},{y} q4,-6 8,0 q4,-6 8,0" for x, y in ((420, 40), (442, 54), (1250, 120), (1272, 108), (238, 300)))
     b.append(ink("#6b5a52", [path(birds)], d=0.6, w=2, wob=0.15))
     return svg(W, H, "".join(b))
-
-
-def ma_cali():
-    """A tiny reddish-brown shaggy dog trotting on a leash (side view)."""
-    b = []
-    coat, dark = "#c98656", "#8a4a2c"
-    body = ("M70,120 Q66,92 92,86 L150,84 Q176,84 182,104 Q186,126 172,132 L176,168 L164,170 L160,136 L104,138 L100,170 "
-            "L88,172 L86,136 Q72,134 70,120 Z")
-    head = "M150,96 Q140,60 168,48 Q198,40 212,62 Q224,80 214,98 Q198,110 176,106 Q158,106 150,96 Z"
-    tail = "M74,108 Q50,96 46,74 Q58,84 72,94 Z"
-    b.append(wash(coat, [path(body), path(head), path(tail)], d=0.72, edge=1.2, wob=0.35, gran=0.15))
-    b.append(wash(dark, [path("M170,58 Q160,64 158,86 Q160,104 170,108 Q178,96 176,74 Z")], d=0.5, soft=0.2, wob=0.3))   # ear
-    b.append(wash("#e7b98e", [path("M196,74 Q214,72 220,84 Q214,96 198,94 Z")], d=0.5, soft=0.3, wob=0.2))   # lighter muzzle
-    b.append(wash("#2a1a14", [circle(222, 84, 5.5), circle(196, 70, 4)], d=1.0, wob=0.03, extra='dry="0"'))
-    b.append(ink(dark, [path("M80,112 q6,-8 12,-2 M110,98 q6,-8 12,-2 M136,100 q6,-8 12,-2 M100,150 l-2,14 M168,148 l2,14")],
-                 d=0.4, w=2, wob=0.3))
-    b.append(wash("#5c4a7a", [path("M160,100 Q170,110 186,106 L188,112 Q170,118 158,106 Z")], d=0.8, wob=0.1))   # collar
-    b.append(ink("#7a5a44", [path("M176,108 Q206,40 260,6")], d=0.7, w=2.6, wob=0.2))                           # leash
-    b.append(wash("#9aa3b8", [ellipse(130, 176, 66, 6)], d=0.35, soft=0.4))
-    return svg(270, 190, "".join(b))
 
 
 def ma_plane():
@@ -371,7 +351,8 @@ def ma_tacos():
     return svg(220, 110, "".join(b))
 
 
-PIECES = {"ma_map": (march_map, int(os.environ.get("WIDTH", 3840))), "ma_cali": (ma_cali, 500), "ma_plane": (ma_plane, 600),
+# Cali (ma_cali) is painted by art/cali_walk.py, from the same portrait as June and August
+PIECES = {"ma_map": (march_map, int(os.environ.get("WIDTH", 3840))), "ma_plane": (ma_plane, 600),
           "ma_ghent": (ma_ghent, 1100), "ma_sushi": (ma_sushi, 900), "ma_market": (ma_market, 520), "ma_needle": (ma_needle, 300),
           "ma_tacos": (ma_tacos, 400)}
 

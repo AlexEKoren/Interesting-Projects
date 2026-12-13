@@ -37,26 +37,26 @@ def grp(t, *shapes):
 
 
 def jan_beach():
-    """Left page: one warm beach holding both trips, Mexico (swim, raccoon standoff) and the Florida one (hotel, the run)."""
+    """Left page: one warm beach holding both trips in order, left to right: Mexico (swim, raccoon standoff), then the Florida one (hotel, the run)."""
     W = 768
     b = []
     D = 'dry="0"'
-    flags = ((250, 40), (300, 50), (350, 57), (400, 61), (450, 62), (500, 60), (550, 55), (600, 47), (650, 37))
+    flags = ((62, 41), (112, 50), (162, 57), (212, 61), (262, 62), (312, 60), (362, 55), (412, 47), (462, 37))
     # ------------------------------------------------ shapes other layers must leave room for
-    px, py = 520, 352                                             # the palapa
+    px, py = 130, 352                                             # the palapa
     roof = path(f"M{px - 66},{py - 44} Q{px - 30},{py - 70} {px},{py - 102} Q{px + 30},{py - 70} {px + 66},{py - 44} "
                 f"Q{px},{py - 34} {px - 66},{py - 44} Z")
-    HT = "translate(128 328) scale(1.12) translate(-1380 -316)"   # the big hotel
+    HT = "translate(620 336) scale(1.12) translate(-1380 -316)"   # the big hotel
     G = lambda *q: grp(HT, *q)
     hotel = G(rect(1300, 250, 1460, 316), rect(1312, 212, 1350, 250), rect(1410, 212, 1448, 250))
     roofs = G(path("M1306,214 L1331,186 L1356,214 Z"), path("M1404,214 L1429,186 L1454,214 Z"), path("M1294,252 L1466,252 L1456,243 L1304,243 Z"))
-    sail = path("M668,252 L668,206 L700,248 Z M662,250 L662,216 L642,250 Z")
-    hull = path("M634,254 L710,254 L698,266 L646,266 Z")
-    sx, sy = 372, 284                                             # the swimmer
+    sail = path("M408,252 L408,206 L440,248 Z M402,250 L402,216 L382,250 Z")
+    hull = path("M374,254 L450,254 L438,266 L386,266 Z")
+    sx, sy = 330, 284                                             # the swimmer
     swim = [circle(sx, sy, 16), stroke(f"M{sx - 20},{sy + 4} Q{sx - 34},{sy - 12} {sx - 32},{sy - 34}", 7), circle(sx - 32, sy - 37, 5)]
     waves = " ".join(f"M{x},{y} q12,-7 24,0 q12,7 24,0" for x, y in
-                     ((270, 262), (266, 300), (430, 262), (440, 304), (560, 280), (600, 304), (690, 288), (10, 270), (320, 322)))
-    palms = [palm(244, 346, 104, 0.12, 0.8)]
+                     ((42, 266), (206, 262), (366, 286), (428, 302), (464, 266), (352, 308)))
+    palms = [palm(504, 350, 104, -0.12, 0.8)]
     trunk = path("M4,150 L33,150 L34,376 L3,376 Z")            # the big margin palm stands in front of everything here
     b.append(f'<g reserve="waves">{stroke(waves, 3.4)}</g>')
     b.append(f'<g reserve="swim">{"".join(swim)}</g><g reserve="things">{roof}{hotel}{roofs}{sail}{hull}{trunk}</g><g reserve="roofs">{roofs}</g>')
@@ -66,9 +66,9 @@ def jan_beach():
     b.append(wash(PEACH, [blob(500, 200, 230, 110, seed=5, amp=0.1)], d=0.24, soft=0.65, wob=0.5, extra='keepout="things"'))
     b.append(wash("#f7d779", [circle(330, 158, 62)], d=0.28, soft=0.6, extra=D))
     b.append(wash("#f2b04a", [circle(330, 158, 36)], d=0.78, wob=0.2, edge=1.2, extra=D))
-    b.append(solid(ink("#6b6f80", [path("M560,168 q8,-8 16,0 q8,-8 16,0 M606,146 q6,-6 12,0 q6,-6 12,0 M232,176 q7,-7 14,0 q7,-7 14,0")], d=0.5, w=2.2, wob=0.15)))
+    b.append(solid(ink("#6b6f80", [path("M176,168 q8,-8 16,0 q8,-8 16,0 M146,146 q6,-6 12,0 q6,-6 12,0 M478,164 q7,-7 14,0 q7,-7 14,0")], d=0.5, w=2.2, wob=0.15)))
     # papel picado strung over the Mexican beach
-    b.append(solid(ink("#8a6a5a", [path("M226,40 Q450,76 676,34")], d=0.55, w=1.6, wob=0.1)))
+    b.append(solid(ink("#8a6a5a", [path("M34,38 Q262,78 488,34")], d=0.55, w=1.6, wob=0.1)))
     cols = ("#e5508a", "#f2a23c", "#46b0a8", "#8a6fc8", "#e9603c", "#5aa0d8", "#f2cf3c", "#e5508a", "#46b0a8")
     for (x, y), c in zip(flags, cols):
         flag = path(f"M{x - 13},{y} L{x + 13},{y} L{x + 13},{y + 26} L{x + 9},{y + 30} L{x + 4},{y + 26} L{x},{y + 30} "
@@ -89,7 +89,7 @@ def jan_beach():
     # ------------------------------------------------ Mexico: sailboat, swimmer, agaves, palapa, the snack bag
     b.append(wash("#f4ead8", [sail], d=0.5, edge=1.8, wob=0.1, extra=D))
     b.append(wash("#c0603c", [hull], d=0.8, wob=0.1, extra=D))
-    b.append(solid(ink("#6b5248", [path("M665,202 L665,254")], d=0.7, w=2, wob=0.05)))
+    b.append(solid(ink("#6b5248", [path("M405,202 L405,254")], d=0.7, w=2, wob=0.05)))
     b.append(wash(SKIN, swim, d=0.75, wob=0.1, extra=D))
     b.append(wash("#e9877a", [path(f"M{sx - 16},{sy - 2} Q{sx - 15},{sy - 19} {sx},{sy - 18} Q{sx + 15},{sy - 19} {sx + 16},{sy - 2} "
                                    f"Q{sx},{sy - 9} {sx - 16},{sy - 2} Z")], d=0.85, wob=0.1, extra=D))
@@ -105,7 +105,7 @@ def jan_beach():
                        d=0.55, w=1.9, wob=0.15)))
     b.append(wash("#e9877a", [path(f"M{px - 62},{py + 18} L{px - 8},{py + 12} L{px - 4},{py + 28} L{px - 58},{py + 34} Z")], d=0.6, wob=0.15, extra=D))
     b.append(wash("#7fb3cf", [path(f"M{px + 4},{py + 14} L{px + 58},{py + 18} L{px + 56},{py + 34} L{px + 2},{py + 30} Z")], d=0.6, wob=0.15, extra=D))
-    bx, by = 690, 396
+    bx, by = 322, 396
     b.append(wash("#9aa3b8", [ellipse(bx - 30, by + 20, 66, 6)], d=0.35, soft=0.4))
     b.append(wash("#f2a23c", [path(f"M{bx - 20},{by + 16} L{bx - 16},{by - 14} L{bx + 16},{by - 14} L{bx + 20},{by + 16} Z")], d=0.75, wob=0.1, extra=D))
     b.append(wash("#46b0a8", [rect(bx - 18, by - 6, bx + 18, by - 1), rect(bx - 19, by + 5, bx + 19, by + 10)], d=0.7, wob=0.05, extra=D))
@@ -113,21 +113,21 @@ def jan_beach():
     b.append(wash("#f2cf5b", [circle(bx - 28, by + 14, 4), circle(bx - 36, by + 18, 3.5), circle(bx - 24, by + 20, 3)], d=0.8, wob=0.1, extra=D))
 
     # ------------------------------------------------ the hotel and the morning run
-    b.append(wash("#9aa3b8", [ellipse(128, 331, 108, 7)], d=0.3, soft=0.4))
+    b.append(wash("#9aa3b8", [ellipse(620, 339, 108, 7)], d=0.3, soft=0.4))
     b.append(wash("#f4e2c4", [hotel], d=0.65, edge=1.2, wob=0.15, extra='keepout="roofs" dry="0"'))
     b.append(wash("#c9714a", [roofs], d=0.8, wob=0.12, extra=D))
     arch = lambda x, y: path(f"M{x},{y + 10} L{x},{y + 3} Q{x + 4},{y - 2} {x + 8},{y + 3} L{x + 8},{y + 10} Z")
     wins = [arch(x, y) for y in (261, 279) for x in range(1311, 1452, 18)] + [arch(1327, 222), arch(1425, 222)]
     b.append(wash("#8aa6bd", [G(*wins)], d=0.65, wob=0.06, extra=D))
     b.append(wash("#a8613a", [G(path("M1373,316 L1373,303 Q1380,294 1387,303 L1387,316 Z"))], d=0.75, wob=0.06, extra=D))
-    for (tr, fr), (x, y, s) in zip(palms, ((244, 346, 0.8),)):
+    for (tr, fr), (x, y, s) in zip(palms, ((504, 350, 0.8),)):
         b.append(wash("#9aa3b8", [ellipse(x, y + 4, 28 * s, 5)], d=0.3, soft=0.4))
         b.append(wash("#a7784e", tr, d=0.75, wob=0.2, extra=D))
         b.append(wash("#5f9a5c", fr, d=0.8, wob=0.25, gran=0.2, extra=D))
     prints = []
-    for i in range(30):
-        t = i / 29
-        prints.append(ellipse(round(40 + t * 330, 1), round(394 - 10 * math.sin(t * math.pi * 2.2) + (5 if i % 2 else -5), 1), 6.2, 3))
+    for i in range(23):
+        t = i / 22
+        prints.append(ellipse(round(392 + t * 248, 1), round(394 - 10 * math.sin(t * math.pi * 2.2) + (5 if i % 2 else -5), 1), 6.2, 3))
     b.append(wash("#a28a74", prints, d=0.55, wob=0.05, extra=D))
     return svg(W, H, "".join(b))
 
