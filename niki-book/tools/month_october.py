@@ -29,11 +29,11 @@ ART = [
     M(PNG + "sb_ly_buffet.png", "R", 506, 120, 176, 0), note("R", "good time country buffet", 490, 290, -3),
     M(PNG + "sb_ly_well.png", "R", 92, 436, 230, 0), M(PNG + "sb_ly_pin.png", "R", 150, 540, 130, -6), note("R", "pasta night!", 130, 408, -5),
     M("octm_house", "R", 440, 676, 236, 0), M("oct_keys", "R", 446, 838, 56, -10),
-    M("jan_sneakers", "R", 540, 852, 80, -6), note("R", "nov 1 &middot; to the start line &rarr;", 452, 922, -2),
+    M("jan_sneakers", "R", 540, 852, 80, -6), note("R", "nov 1 &middot; to the start line &rarr;", 486, 906, -2),
 ]
 OVR = {"manual": ART, "head": "left:56px; top:70px", "fs": 17,
        "blocks": [("L", 56, 190, 390), ("L", 120, "c508", 420), ("L", 56, "c764", 350),
-                  ("R", 56, 110, 410), ("R", 330, "c494", 370), ("R", 56, "c772", 360)]}
+                  ("R", 62, 110, 410), ("R", 330, "c494", 370), ("R", 62, "c772", 360)]}
 
 if __name__ == "__main__":
     build_variant("october", OVR, "october")

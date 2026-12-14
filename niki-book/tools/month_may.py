@@ -25,7 +25,7 @@ ART = [
     M("motif_may_3", "L", 420, 470, 34, -16),
     M("mm_boxes", "L", 474, 560, 276, 2), note("L", "moving day!", 410, 604, -8),
     M("motif_aug_3", "L", 250, 60, 92, 8),
-    M("motif_may_1", "L", 400, 800, 44, 24), note("L", "a ladybug landed!", 300, 914, -3), M("motif_may_2", "L", 424, 872, 42, -10),
+    M("motif_may_1", "L", 400, 800, 44, 24), note("L", "a ladybug landed!", 300, 904, -3), M("motif_may_2", "L", 424, 872, 42, -10),
     M(PNG + "sb_mm_curtain.png", "R", 0, 0, 768, 0, "under", flip=True),
     M("mm_ticket", "R", 168, 120, 128, -12), note("R", "a solo Broadway date", 152, 196, -5),
     M("motif_mar_1", "R", 180, 372, 52, -8), M("mm_cloud", "R", 206, 440, 108, 4),
